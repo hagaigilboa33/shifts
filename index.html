@@ -260,13 +260,17 @@ function readText(text,p,week){
   t=t.replace(/(?:עד|מקסימום|לכל היותר|רק)\s+(?:(\d)|(שתי|שתיים|שלוש|ארבע|חמש))\s+משמרות/g,(m,a,b)=>{limit=a?+a:NUM[b];return ' '}).replace(/(?:עד|מקסימום|לכל היותר|רק)\s+משמרת\s+אחת/g,()=>{limit=1;return ' '});
   t=t.replace(/(\d{1,2})[./](\d{1,2})(?:[./]\d{2,4})?/g,(m,a,b)=>{const k=D.findIndex((_,k)=>dm(add(week,k))===(+a)+'.'+(+b));return k<0?' תאריך-לא-בשבוע ':` ${D[k]} `});
   t=t.replace(/(?:משמרת\s+)?(?:ב-?|מ-?)?\b7(?::00)?\s*(?:-|–|עד)\s*(?:15|3)(?::00)?\b/g,' משמרת7 ').replace(/(?:משמרת\s+)?(?:ב-?|מ-?)?\b7(?::00)?\b/g,' משמרת7 ');
-  t=t.replace(/(?:ב)?(?:סופ"ש|סופש|סוף\s+ה?שבוע)/g,' שישי שבת ').replace(/([א-ת]{2})\s*[-–]\s*(?=[א-ת]{2})/g,'$1 עד ');
-  const PH=[['LAST',/^(?:ו?(?:רק\s+)?אם\s+(?:אין\s+ברירה|ממש\s+חייבים|חייבים|ממש\s+צריך|צריך)|במקרה\s+(?:ה?כי\s+גרוע|חירום)|בלית\s+ברירה)/],
-    ['AVOID',/^ו?(?:מעדיפה?\s+(?:שלא|לא|בלי)|עדיף\s+(?:שלא|לא|בלי)|אם\s+אפשר\s+(?:שלא|לא|בלי)|פחות)/],
+  // "סופש - שישי בוקר" is a heading: the weekend shift is Friday, so Saturday is out.
+  t=t.replace(/(?:ב)?(?:סופ"ש|סופש|סוף\s+ה?שבוע)\s*[-–:]\s*(שישי|שבת)/g,(m,d)=>`\n${d==='שישי'?'שבת':'שישי'} לא יכול\n${d}`);
+  t=t.replace(/(?:ב)?(?:סופ"ש|סופש|סוף\s+ה?שבוע)/g,' שישי שבת ');
+  // A dash between two days is a range; any other dash between words is only a separator.
+  t=t.replace(/(ראשון|שני|שלישי|רביעי|חמישי|שישי)\s*[-–]\s*(?=(?:שני|שלישי|רביעי|חמישי|שישי|שבת)(?![א-ת]))/g,'$1 עד ').replace(/([א-ת]{2})\s*[-–]\s*(?=[א-ת]{2})/g,'$1 ');
+  const PH=[['LAST',/^(?:ו?(?:רק\s+)?אם\s+(?:אין\s+ברירה|(?:ממש\s+)?(?:חייבים|חייבת|חייב)|ממש\s+צריך|צריך)|במקרה\s+(?:ה?כי\s+גרוע|חירום)|בלית\s+ברירה)/],
+    ['AVOID',/^ו?(?:מעדי(?:ף|פה)\s+(?:שלא|לא|בלי)|עדיף\s+(?:שלא|לא|בלי)|אם\s+אפשר\s+(?:שלא|לא|בלי)|פחות)/],
     ['YES',/^ו?(?:אין\s+(?:לי\s+)?בעיה|לא\s+משנה(?:\s+לי)?|בלי\s+אילוצים|אין\s+(?:לי\s+)?אילוצים)/],
     ['EXCEPT',/^(?:חוץ|פרט|למעט)(?=\s|מ|ל)\s*/],
     ['NO',/^ו?(?:לא\s+(?:יכולה?|זמינה?|פנויה?|אפשרי|עובדת?|מתאים|טוב)|אי\s+אפשר|לא|ב?חופשה?|ב?מילואים|חולה|מחלה|ב?חו"ל|בלי|חסומה?)/],
-    ['PREFER',/^ו?(?:מעדיפה?|עדיף|אשמח(?:\s+ל)?|רצוי|הכי\s+טוב)/],
+    ['PREFER',/^ו?(?:מעדי(?:ף|פה)|עדיף|אשמח(?:\s+ל)?|רצוי|הכי\s+טוב)/],
     ['YES',/^ו?(?:יכולה?|פנויה?|זמינה?|אפשר|פתוחה?|כן|הכול|הכל)/],
     ['REST',/^ו?[בכ]?(?:כל\s+)?ה?(?:שאר|יתר)(?:\s+(?:הימים|השבוע|ימי\s+השבוע))?/],
     ['ONLY',/^ו?רק/],['ALL',/^ו?(?:ב?כל\s+ה?שבוע|כל\s+ה?ימים)/],
@@ -296,7 +300,8 @@ function readText(text,p,week){
     if(x.only&&!whole&&x.days.length)def='no';
     for(const d of days){const A=d*2,o=e=>A+1-e;
       if(!sh.length){const v={NO:'no',AVOID:'avoid',LAST:'last',PREFER:'prefer',YES:'ok'}[m];if(whole&&m==='YES'){if(p!==R)def='ok';continue}if(x.rest){if(s[A]==null)setS(A,v);if(s[A+1]==null)setS(A+1,v);continue}setS(A,v);setS(A+1,v)}
-      else for(const e of sh){const v={NO:'no',AVOID:'avoid',LAST:'last',PREFER:'prefer',YES:'ok'}[m];setS(A+e,v);
+      else for(const e of sh){const v={NO:'no',AVOID:'avoid',LAST:'last',PREFER:'prefer',YES:'ok'}[m],was=s[A+e];setS(A+e,v);
+        if(sh.length===1&&m==='LAST'&&s[o(e)]==='avoid'&&s[A+e]==='last'&&was==='avoid')setS(o(e),'no');
         if(sh.length===1&&s[o(e)]==null){if(m==='PREFER')setS(o(e),'avoid');else if((m==='YES'||m==='LAST')&&!(whole&&!x.only))setS(o(e),'no')}}
       if(x.seven&&!early.includes(d))early.push(d)}
     if(p===R&&!whole&&(m==='YES'||m==='PREFER'))def='no';
