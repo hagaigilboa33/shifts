@@ -175,7 +175,7 @@ function issues(s){const L=[],r=s.read,say=(...x)=>L.push(x);
 const verdict=()=>{const n=new Set(issues(sched).map(x=>x[0])).size;return n===0?'הסידור מוכן, וכל התנאים מתקיימים.':n===1?'הסידור מוכן. תנאי אחד לא מתקיים במלואו, הפירוט למטה.':`הסידור מוכן. ${n} תנאים לא מתקיימים במלואם, הפירוט למטה.`};
 
 function el(t,o={},...k){const e=Object.assign(document.createElement(t),o);e.append(...k);return e}
-A.forEach(p=>{const ta=el('textarea',{id:'n-'+p.id,placeholder:p===R?'בוקר אחד: שלישי או רביעי':'ראשון ערב, שני עדיף בוקר, חמישי לא יכול'});
+A.forEach(p=>{const ta=el('textarea',{id:'n-'+p.id,placeholder:'כאן כותבים את המשמרות שלכם חופשי חופשי - '+(p===R?'בוקר אחד: שלישי או רביעי':'ראשון ערב, שני עדיף בוקר, חמישי לא יכול')});
   const lb=el('label',{htmlFor:ta.id},p.n,el('span',{id:'s-'+p.id}));const nd=el('div',{},lb,ta);nd.dataset.p=p.id;$('notes').append(nd);
   ta.oninput=()=>{dirty[p.id]=true;$('s-'+p.id).textContent='שומר…';clearTimeout(timers[p.id]);timers[p.id]=setTimeout(()=>flush(p.id),800)};
   ta.onblur=()=>flush(p.id);
