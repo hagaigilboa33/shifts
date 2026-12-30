@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>סידור הומפייג'יסטים</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Rubik:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0f1c);--ink:light-dark(#14162b,#f0f1fa);--soft:light-dark(#575b78,#a9adc9);--line:light-dark(#c9ccdd,#3a3f5e);--field:light-dark(#fff,#171a2d);--sun:light-dark(#ffd347,#e9b92f);--sunink:#1e1a05;--night:light-dark(#232b75,#303a96);--nightink:#fff;--bad:light-dark(#b3172b,#ff8c98);--good:light-dark(#11693f,#6fdba4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,Arial,sans-serif;overflow-x:clip}
+.band{padding-block:22px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:auto}
+h1{font-size:clamp(28px,4.4vw,42px);line-height:1.05;margin:0}h2{font-size:22px;line-height:1.2;margin:0 0 6px}p{margin:0}
+.soft{color:var(--soft)}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.top{justify-content:space-between}
+button{font:500 16px Rubik,Arial,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer}
+button.main{min-height:56px;font-size:19px;border-radius:14px;background:var(--night);color:var(--nightink);border-color:var(--night);font-weight:700;padding-inline:26px}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid light-dark(#5a68ff,#9fa8ff);outline-offset:2px}
+textarea{display:block;width:100%;font:16px/1.5 Rubik,Arial,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:8px;padding:10px 12px;resize:vertical;field-sizing:content;min-height:112px}
+.notes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin-block:14px}
+.notes label{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:18px;margin-bottom:6px}
+.notes label span{font-weight:400;font-size:13px;color:var(--soft)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500;text-decoration:underline;text-underline-offset:4px}
+details>div{display:grid;gap:12px;justify-items:start;padding-bottom:12px}
+[data-p=hagai]{--p:#ff8f63}[data-p=ofer]{--p:#4fd6c8}[data-p=rami]{--p:#bda8ff}[data-p=yuval]{--p:#bfe84f}[data-p=roni]{--p:#ff9fcd}
+h1{font:700 clamp(52px,8vw,92px)/.85 Karantina,Rubik,Arial,sans-serif}h2{font:700 38px/1 Karantina,Rubik,Arial,sans-serif}
+.notes>div{background:var(--p);color:#14162b;border-radius:14px;padding:12px 14px 14px;box-shadow:0 5px 0 color-mix(in srgb,var(--p) 65%,#14162b)}
+.notes label{font:700 36px/1 Karantina,Rubik,Arial,sans-serif}.notes label span{font:400 13px Rubik,Arial,sans-serif;color:#14162b}
+.notes textarea{background:rgb(255 255 255/.45);border-color:transparent;color:#14162b}.notes textarea::placeholder{color:#3d4058}
+#board{--g:max(5vw,16px,calc((100% - 1240px)/2));display:grid;grid-template:auto auto auto/var(--g) repeat(7,minmax(0,1fr)) var(--g);margin-top:14px}
+.day{display:contents}.dh,.c{grid-column:calc(var(--k) + 2);position:relative}.dh{grid-row:1;padding:4px 8px 10px;font:700 32px/1 Karantina,Rubik,Arial,sans-serif;text-align:center}.dh small{display:block;font:400 14px Rubik,Arial,sans-serif;color:var(--soft)}
+.c.am{grid-row:2;color:#14162b}.c.pm{grid-row:3;color:#fff}.c{padding:26px 6px 44px;text-align:center}.c.pm{padding-bottom:104px}
+.sky{position:relative;overflow:hidden;grid-column:1/-1}
+.sky.d{grid-row:2;background:linear-gradient(#79c8ff,#bfe6ff 55%,#ffe3a1)}.sky.n{grid-row:3;background:linear-gradient(#171a52,#3b3288 70%,#6d469c)}
+.sky i{position:absolute;border-radius:50%}
+.sun{width:190px;height:190px;top:-50px;left:3%;background:#ffd23f;box-shadow:0 0 0 26px rgb(255 226 120/.5),0 0 0 58px rgb(255 236 160/.35)}
+.cl{width:150px;height:44px;border-radius:40px!important;background:#fff;box-shadow:42px -20px 0 -2px #fff,78px -8px 0 -6px #fff;opacity:.75}
+.moon{width:78px;height:78px;bottom:34px;left:11%;background:#fff3c4;box-shadow:inset 20px -8px 0 #e6d69a,0 0 0 18px rgb(255 243 196/.12)}
+.stars{inset:0;border-radius:0!important;background:radial-gradient(circle,#fff 1.4px,transparent 2px) 10px 14px/97px 71px,radial-gradient(circle,#ffe9a8 1.2px,transparent 2px) 50px 40px/139px 103px;opacity:.7}
+.sky svg{position:absolute;bottom:0;left:0;width:100%;height:84px}
+.h{min-height:32px;display:flex;align-items:center;justify-content:center;width:100%;font-size:14px;font-weight:500}
+.c button{min-height:44px;padding:0;margin-block:-6px;background:none;border:0;color:inherit;text-decoration:underline;text-underline-offset:4px}.c button:disabled{opacity:1;text-decoration:none}
+.mg{position:relative;margin-top:6px}
+.mg select,.c em{display:block;appearance:none;width:100%;max-width:150px;margin:auto;height:58px;font:700 40px/1 Karantina,Rubik,Arial,sans-serif;text-align:center;text-align-last:center;color:#14162b;background:var(--p);border:0;border-radius:12px;padding:0 4px;cursor:pointer;box-shadow:0 5px 0 color-mix(in srgb,var(--p) 60%,#14162b);rotate:var(--r)}
+.c em{font-style:normal;line-height:58px;cursor:default}.c div>span{display:block;font-size:14px;font-weight:500;margin-top:12px}
+.mg select[data-p=""]{background:rgb(255 255 255/.22);color:inherit;box-shadow:inset 0 0 0 2px rgb(255 255 255/.7)}
+.mg select:disabled{opacity:1;cursor:default}.mg option{color:#14162b;background:#fff;font:16px Rubik,Arial,sans-serif}
+.warn .mg::after{content:"!";position:absolute;top:-9px;inset-inline-start:calc(50% - min(50%,75px) - 4px);width:24px;height:24px;border-radius:50%;background:#c4162f;color:#fff;font-weight:700;font-size:15px;line-height:24px}
+.land{animation:land .38s cubic-bezier(.2,1.6,.4,1)}@keyframes land{from{scale:1.5;rotate:-9deg}}
+.cf{position:fixed;top:-20px;width:11px;height:17px;z-index:9;pointer-events:none;animation:fall 2.8s ease-in forwards}@keyframes fall{to{translate:var(--x) 108vh;rotate:900deg}}
+@media(prefers-reduced-motion:reduce){.land,.cf{animation:none}.cf{display:none}}
+#rs{font:500 16px Rubik,Arial,sans-serif;min-height:44px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:8px;padding:4px 10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:24px}
+#counts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}#counts span{background:var(--p);color:#14162b;border-radius:10px;padding:4px 12px}#counts b{font:700 28px/1 Karantina,Rubik,Arial,sans-serif}
+ul{list-style:none;margin:8px 0 0;padding:0}li{display:flex;gap:12px;padding:7px 0;border-top:1px solid var(--line)}li b{flex:0 0 42px;color:var(--good)}li.bad b,li.bad small{color:var(--bad)}li.mid b{color:light-dark(#8a5a00,#f0c14a)}li small{display:block;font-size:14px;color:var(--soft)}
+.ok[aria-pressed=true]{background:var(--p);border-color:var(--p);color:#14162b;font-weight:700}
+#out{min-height:250px;margin-block:10px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:10px}th{text-align:start;padding:6px 4px;font-weight:700}td{padding:3px}
+tbody tr{border-top:1px solid var(--line)}
+td button{display:block;width:100%;min-height:44px;padding:4px;font-size:14px;line-height:1.15;border-color:transparent;margin-block:3px}
+td .am{background:color-mix(in srgb,var(--sun) 28%,var(--bg));color:var(--ink)}td .pm{background:color-mix(in srgb,var(--night) 24%,var(--bg));color:var(--ink)}
+td button[data-v=no]{text-decoration:line-through;color:var(--bad)}td button[data-v=prefer]{font-weight:700;color:var(--good)}td button[data-v=avoid],td button[data-v=last]{font-weight:700}
+#msg{font-weight:500}#msg.bad{color:var(--bad)}
+@media(max-width:860px){.notes,.two{grid-template-columns:1fr 1fr}
+#board{grid-template:none/max(88px,calc(5vw + 68px)) minmax(0,1fr) minmax(0,1fr)}.day>*{grid-row:calc(var(--k) + 1)!important}.dh{grid-column:1;align-self:center;padding:0 max(5vw,16px) 0 0;text-align:start;font-size:clamp(20px,5.6vw,28px)}.c{padding:8px 8px 18px}.c.am{grid-column:2}.c.pm{grid-column:3;padding-bottom:18px}.day:last-of-type .c{padding-bottom:92px}
+.sky{grid-row:1/8!important}.sky.d{grid-column:2}.sky.n{grid-column:3}.sun{width:130px;height:130px;left:-30px}.moon{width:52px;height:52px;bottom:34px;left:14px}.mg select,.c em{height:50px;line-height:50px;font-size:36px}}
+@media(max-width:560px){.notes,.two{grid-template-columns:1fr}textarea{min-height:84px}td button{font-size:13px}}
+body{margin:0}[hidden]{display:none!important}
+#gate{min-height:100vh;display:grid;align-content:center;justify-items:center;gap:18px;text-align:center;padding:24px;background:linear-gradient(#79c8ff,#bfe6ff 50%,#ffe3a1);color:#14162b}
+</style>
+</head>
+<body>
+<div id="gate" hidden><h1>סידור הומפייג'יסטים</h1><p id="gm" role="status"></p><button class="main" id="gb" hidden>לנסות שוב</button></div>
+<div id="app" hidden>
+
+<div dir="rtl" lang="he">
+<header class="band"><div class="in row top"><h1>סידור הומפייג'יסטים</h1>
+<div class="row"><button id="prev">שבוע קודם</button><strong id="wk"></strong><button id="next">שבוע הבא</button></div></div></header>
+<main>
+<section class="band" style="padding-top:0"><div class="in">
+<h2>מה האילוצים שלך השבוע?</h2><p class="soft">כותבים חופשי, כמו בקבוצה. נשמר לבד. יום שלא מוזכר נחשב פנוי.</p>
+<div class="notes" id="notes"></div>
+<details><summary>להדביק הודעות מקבוצת הוואטסאפ</summary><div><textarea id="paste" aria-label="הודעות מהקבוצה" placeholder="הודעות של כמה עורכים יחד, עם השמות"></textarea><button id="split">לחלק בין העורכים</button><p class="soft">מחליף את מה שכתוב אצל מי שמופיע בהודעות.</p></div></details>
+<div class="row" style="margin-top:8px"><button class="main" id="build" disabled>לבנות סידור</button><p id="msg" role="status">טוען…</p></div>
+</div></section>
+<section><div class="band" style="padding-block:0"><div class="in"><h2 id="bt">הסידור</h2><p class="soft" id="bs"></p>
+</div></div><div id="board"><div class="sky d" aria-hidden="true"><i class="sun"></i><i class="cl" style="top:38%;right:12%"></i><i class="cl" style="top:66%;right:52%"></i></div><div class="sky n" aria-hidden="true"><i class="stars"></i><i class="moon"></i><svg viewBox="0 0 1200 84" preserveAspectRatio="xMidYMax slice" id="city"></svg></div></div><div class="band" style="padding-top:0"><div class="in"><div id="counts"></div><p class="row" id="rw" style="margin-top:12px" hidden><label for="rs">רני בהומפייג'</label><select id="rs"></select></p>
+<div id="after" hidden>
+<div class="two"><div><h2>בדיקת התנאים</h2><ul id="issues"></ul></div>
+<div><h2 id="okh">אישורים</h2><p class="soft">כל שינוי בסידור מאפס את האישורים.</p><div class="row" id="oks" style="margin-top:10px"></div></div></div>
+<div class="two"><div><h2>לקבוצה בוואטסאפ</h2><textarea id="out" readonly aria-label="הסידור כטקסט"></textarea><button id="copy">להעתיק</button></div>
+<div><h2>איך הובנו האילוצים</h2><p class="soft">משהו הובן לא נכון? לחיצה מחליפה מצב. בכל יום: בוקר למעלה, ערב למטה.</p>
+<table><thead><tr id="rh"></tr></thead><tbody id="rb"></tbody></table>
+<button id="again" style="margin-top:10px">לבנות שוב לפי הטבלה</button></div></div>
+</div></div></section>
+</main></div>
+</div>
+<script>
+// שני הערכים האלה מגיעים מ-Supabase. המפתח הזה ציבורי ומותר לו להופיע בדף; מה ששומר על הנתונים הוא המפתח שבסוף הקישור שנשלח לקבוצה.
+const SUPABASE_URL="https://uqgkdwmurpqrmgexfbsb.supabase.co",SUPABASE_KEY="sb_publishable_M9jKj0TyTmh3seAZefkwpQ_oeIsx3CO";
+{
+const $=i=>document.getElementById(i);
+const P=[{id:'hagai',n:'חגי',t:4,m:5},{id:'ofer',n:'עופר',t:4,m:5},{id:'rami',n:'רמי',t:4,m:5},{id:'yuval',n:'יובל',t:2,m:4}];
+const D=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const V={ok:'פנוי',prefer:'עדיף',avoid:'עדיף שלא',last:'אין ברירה',no:'לא יכול'},VK=Object.keys(V);
+const W={ok:0,prefer:-4,avoid:10,last:32};
+const R={id:'roni',n:'רני'},A=[...P,R];
+const by=id=>A.find(p=>p.id===id);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const add=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return iso(new Date(y,m-1,d+n))};
+const dm=s=>{const [,m,d]=s.split('-').map(Number);return d+'.'+m};
+const slot=i=>D[i>>1]+(i%2?' ערב':' בוקר');
+const now=new Date();let week=add(iso(now),(7-now.getDay())%7);
+let db=null,ro=false,busy=false,unsub=[],loaded=false,notes={},sched=null,prevLast=null,oks={};
+const dirty={},timers={},chain={};
+const say=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'bad':''};
+const save=(path,data)=>{const run=async()=>{try{await db.doc(path).set(data);return true}catch(e){
+  if(e.code==='password')lock(NOKEY);
+  else say('השמירה נכשלה. כדאי לנסות שוב.',1);return false}};
+  return chain[path]=(chain[path]||Promise.resolve()).then(run)};
+
+// Each person: total near the usual load, mornings and evenings even, one weekend shift.
+const tally=(slots,id)=>{let am=0,pm=0,we=0;slots.forEach((x,i)=>{if(x===id){i%2?pm++:am++;if(i>9)we++}});return{am,pm,we,c:am+pm}};
+function cost(s,read,limits,prev){let c=0;
+  for(let i=0;i<14;i++){const x=s[i];if(!x){c+=1000;continue}
+    const v=read[x][i];c+=v==='no'?5000:W[v];
+    const b=i?s[i-1]:prev;if(b===x)c+=i%2?5000:30}
+  for(const p of P){const t=tally(s,p.id),cap=Math.min(p.m,limits[p.id]??p.m),d=t.c-Math.min(p.t,cap),u=Math.max(0,Math.abs(t.am-t.pm)-t.c%2);
+    if(t.c>cap)c+=5000*(t.c-cap);
+    c+=(d>0?20*d+5*(d-1)+(p.t<4?2:0):-8*d)+2*u*u+30*Math.max(0,t.we-1)}
+  return c}
+function solve(read,limits,prev){let seed=7,best=null,bc=1e9;
+  const rnd=n=>{seed=(seed*1103515245+12345)%2147483648;return Math.floor(seed/2147483648*n)};
+  const vals=[...P.map(p=>p.id),''],f=s=>cost(s,read,limits,prev);
+  for(let k=0;k<250;k++){let s=Array.from({length:14},()=>vals[rnd(4)]),c=f(s);
+    for(;;){let n=null,nc=c;const go=q=>{const z=f(q);if(z<nc){nc=z;n=q}};
+      for(let i=0;i<14;i++){for(const v of vals)if(v!==s[i]){const q=s.slice();q[i]=v;go(q)}
+        for(let j=i+1;j<14;j++)if(s[i]!==s[j]){const q=s.slice();q[i]=s[j];q[j]=s[i];go(q)}}
+      if(!n)break;s=n;c=nc}
+    if(c<bc){bc=c;best=s}}
+  return best}
+const RANK={prefer:0,ok:1,avoid:2,last:3};
+function plan(r,src,keep){const slots=solve(r.read,r.limits||{},prevLast);let roni=keep??null;
+  if((src.roni||'').trim()){roni=null;let b=9;for(let d=0;d<7;d++){const v=r.read.roni[d*2];if(v!=='no'&&RANK[v]<b){b=RANK[v];roni=d}}}
+  const q={...r,src,slots,roni};q.seven=D.map((_,d)=>early(q,d));return q}
+const early=(q,d)=>!!q.early?.[q.roni===d?'roni':q.slots[d*2]]?.includes(d);
+const hrs=i=>i%2?'16–24':sched?.seven?.[i>>1]?'7–15':'8–16';
+
+// Every rule is re-checked on each paint, so hand edits are checked too. Entry: [rule, text, serious, slot].
+const RULES=[['full','כל 14 המשמרות מאוישות'],['no','אף אחד לא משובץ כשהוא לא יכול'],['wish','ההעדפות של כולם נשמרו'],['load','כל אחד במספר המשמרות הרגיל'],['even','בוקר וערב מאוזנים'],['week','לכל היותר משמרת אחת לכל אחד בסוף השבוע'],['rest','אין כפולות ואין בוקר אחרי ערב'],['roni','רני בבוקר אחד, ואחד מהארבעה בעריכה'],['src','כולם כתבו אילוצים'],['read','כל הטקסטים הובנו']];
+function issues(s){const L=[],r=s.read,say=(...x)=>L.push(x);
+  A.forEach(p=>{if(!(s.src?.[p.id]||'').trim())say('src',p===R?'רני עוד לא כתבה':p.n+' עוד לא כתב, ולכן נחשב פנוי כל השבוע',0)});
+  (s.unsure||[]).forEach(u=>say('read','לא בטוח שהבנתי, כדאי לבדוק בטבלה. '+u,0));
+  if(s.roni==null)say('roni',(s.src?.roni||'').trim()?'רני לא יכולה באף בוקר השבוע':'צריך לשאול את רני באיזה בוקר היא עובדת',1);
+  else{const v=r.roni[s.roni*2];if(v==='no')say('no',slot(s.roni*2)+': רני לא יכולה',1,s.roni*2);else if(v==='avoid'||v==='last')say('wish',slot(s.roni*2)+`: רני, "${V[v]}"`,0,s.roni*2);
+    if(!s.slots[s.roni*2])say('roni','אין מי שיעשה עריכה כשרני בהומפייג\'',1)}
+  s.slots.forEach((id,i)=>{if(!id)return say('full',slot(i)+': אין מי שיעבוד',1,i);
+    const n=by(id).n,v=r[id][i];
+    if(v==='no')say('no',`${slot(i)}: ${n} לא יכול`,1,i);
+    if(v==='last')say('wish',`${slot(i)}: ${n} כתב שרק אם אין ברירה`,0,i);
+    if(v==='avoid')say('wish',`${slot(i)}: ${n} העדיף שלא`,0,i);
+    if(i%2&&s.slots[i-1]===id)say('rest',`${n} עובד ביום ${D[i>>1]} גם בוקר וגם ערב`,1,i);
+    if(!(i%2)&&(i?s.slots[i-1]:prevLast)===id)say('rest',`${slot(i)}: ${n} מגיע אחרי משמרת ערב`,0,i)});
+  P.forEach(p=>{const t=tally(s.slots,p.id),l=s.limits?.[p.id];
+    if(l!=null&&t.c>l)say('load',`${p.n} עושה ${t.c}, וביקש עד ${l}`,1);
+    else if(t.c>p.m)say('load',`${p.n} עושה ${t.c}, מעל המקסימום של ${p.m}`,1);
+    else if(t.c!==p.t)say('load',!t.c&&r[p.id].every(v=>v==='no')?`${p.n} לא זמין כל השבוע, והמשמרות חולקו בין האחרים`:`${p.n} עושה ${t.c} במקום ${p.t}`,0);
+    if(Math.abs(t.am-t.pm)>1)say('even',`${p.n}: ${t.am} בוקר, ${t.pm} ערב`,0);
+    if(t.we>1)say('week',`${p.n} עושה ${t.we}`,0)});
+  return L}
+const verdict=()=>{const n=new Set(issues(sched).map(x=>x[0])).size;return n===0?'הסידור מוכן, וכל התנאים מתקיימים.':n===1?'הסידור מוכן. תנאי אחד לא מתקיים במלואו, הפירוט למטה.':`הסידור מוכן. ${n} תנאים לא מתקיימים במלואם, הפירוט למטה.`};
+
+function el(t,o={},...k){const e=Object.assign(document.createElement(t),o);e.append(...k);return e}
+A.forEach(p=>{const ta=el('textarea',{id:'n-'+p.id,placeholder:p===R?'בוקר אחד: שלישי או רביעי':'ראשון ערב, שני עדיף בוקר, חמישי לא יכול'});
+  const lb=el('label',{htmlFor:ta.id},p.n,el('span',{id:'s-'+p.id}));const nd=el('div',{},lb,ta);nd.dataset.p=p.id;$('notes').append(nd);
+  ta.oninput=()=>{dirty[p.id]=true;$('s-'+p.id).textContent='שומר…';clearTimeout(timers[p.id]);timers[p.id]=setTimeout(()=>flush(p.id),800)};
+  ta.onblur=()=>flush(p.id);
+  $('rh').append(el('th',{textContent:p.n}));if(p===R)return;
+  const b=el('button',{id:'ok-'+p.id,className:'ok'});b.dataset.p=p.id;b.onclick=()=>save(`weeks/${week}/approvals/${p.id}`,{rev:oks[p.id]===sched.rev?null:sched.rev});$('oks').append(b)});
+$('rh').prepend(el('th',{textContent:'יום'}));
+async function flush(id){clearTimeout(timers[id]);if(!dirty[id]||!db)return;const w=week,text=$('n-'+id).value;dirty[id]=false;
+  const ok=await save(`weeks/${w}/notes/${id}`,{text,at:Date.now()});
+  if(w!==week)return;if(!ok){dirty[id]=true;$('s-'+id).textContent='לא נשמר'}else if(!dirty[id])$('s-'+id).textContent='נשמר'}
+const texts=()=>Object.fromEntries(A.map(p=>[p.id,$('n-'+p.id).value]));
+
+D.forEach((d,k)=>{const cell=e=>{const i=k*2+e,s=el('select',{id:'c-'+i});s.setAttribute('aria-label',slot(i));
+    s.append(el('option',{value:'',textContent:'—'}),...P.map(p=>el('option',{value:p.id,textContent:p.n})));
+    s.onchange=()=>{const q={...sched,slots:sched.slots.slice(),seven:sched.seven.slice()};q.slots[i]=s.value;if(!e)q.seven[k]=early(q,k);put(q)};
+    const h=e?el('span',{className:'h',textContent:'ערב 16–24'}):el('button',{id:'h-'+k});if(!e)h.onclick=()=>{const seven=sched.seven.slice();seven[k]=!seven[k];put({...sched,seven})};
+    return el('div',{className:'c '+(e?'pm':'am')},h,...(e?[]:[el('div',{id:'x-'+k,hidden:true},Object.assign(el('em',{textContent:'רני'}),{id:'e-'+k}),el('span',{textContent:'ובעריכה:'}))]),el('div',{className:'mg'},s))};
+  const day=el('div',{className:'day'},el('div',{className:'dh'},d,el('small',{id:'d-'+k})),cell(0),cell(1));day.style.setProperty('--k',k);$('board').append(day);$('e-'+k).dataset.p='roni';
+  [0,1].forEach(e=>$('c-'+(k*2+e)).style.setProperty('--r',[-2,1.5,-1,2.5,1,-2.5,2][(k+e*3)%7]+'deg'));
+  const tr=el('tr',{},el('th',{textContent:d,scope:'row'}));
+  A.forEach(p=>tr.append(el('td',{},...(p===R?[0]:[0,1]).map(e=>{const i=k*2+e,b=el('button',{id:`r-${p.id}-${i}`,className:e?'pm':'am'});
+    b.onclick=()=>{const read=structuredClone(sched.read);read[p.id][i]=VK[(VK.indexOf(read[p.id][i])+1)%5];sched={...sched,read};save('weeks/'+week,sched);paint()};return b}))));
+  $('rb').append(tr)});
+$('rs').append(el('option',{value:'',textContent:'עוד לא נקבע'}),...D.map((d,k)=>el('option',{value:k,textContent:d+' בוקר'})));
+$('rs').onchange=e=>{const old=sched.roni,q={...sched,roni:e.target.value===''?null:+e.target.value,seven:sched.seven.slice()};for(const d of [old,q.roni])if(d!=null)q.seven[d]=early(q,d);put(q)};
+function put(s){sched={...s,rev:Math.random().toString(36).slice(2)};paint();return save('weeks/'+week,sched)}
+
+// Shuffle the magnets while building, then land them one by one.
+let locked=14,tick=0,party='';const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function spin(){if(calm)return;locked=0;clearInterval(tick);tick=setInterval(()=>{for(let i=locked;i<14;i++){const c=$('c-'+i);c.value=c.dataset.p=P[Math.random()*4|0].id}},90)}
+async function land(ok){while(ok&&locked<14){await new Promise(r=>setTimeout(r,75));const c=$('c-'+locked++);paint();c.classList.remove('land');void c.offsetWidth;c.classList.add('land')}
+  clearInterval(tick);locked=14;paint()}
+function confetti(){if(calm)return;const C=['#ff8f63','#4fd6c8','#bda8ff','#bfe84f','#ff9fcd','#ffd23f'];
+  for(let i=0;i<70;i++){const e=el('i',{className:'cf'});e.style.cssText=`left:${Math.random()*100}vw;background:${C[i%6]};--x:${Math.random()*160-80}px;animation-delay:${Math.random()*.9}s`;document.body.append(e);setTimeout(()=>e.remove(),4200)}}
+{let x=0,h='';for(let i=0;x<1200;i++){const w=34+i*37%46,t=20+i*29%52;h+=`<rect x="${x}" y="${84-t}" width="${w+1}" height="${t}" fill="${i%2?'#120f38':'#1b174a'}"/>`;
+  for(let k=0;k<3;k++)if((i*7+k*5)%4<2&&t>28)h+=`<rect x="${x+7+k*11}" y="${84-t+9+(k*13)%22}" width="5" height="7" fill="#ffd97a"/>`;x+=w}$('city').innerHTML=h}
+function wa(){const s=sched.slots,n=i=>s[i]?by(s[i]).n:'חסר';
+  return `*סידור הומפייג'יסטים, ${dm(week)} עד ${dm(add(week,6))}*\n\n`+D.map((d,k)=>`*${d} ${dm(add(week,k))}*\nבוקר (${hrs(k*2)}): ${sched.roni===k?`רני בהומפייג', ${n(k*2)} בעריכה`:n(k*2)}\nערב (16–24): ${n(k*2+1)}`).join('\n')+'\n\nמאשרים?'}
+function paint(){
+  $('wk').textContent=dm(week)+' עד '+dm(add(week,6));
+  D.forEach((d,k)=>$('d-'+k).textContent=dm(add(week,k)));
+  A.forEach(p=>{const t=$('n-'+p.id);t.readOnly=ro||!db;
+    if(!dirty[p.id]&&document.activeElement!==t){const v=notes[p.id]?.text||'';if(t.value!==v)t.value=v;$('s-'+p.id).textContent=v?'נשמר':''}});
+  $('build').disabled=$('split').disabled=!loaded||ro||busy;$('again').disabled=ro||busy;
+  $('build').textContent=sched?'לבנות סידור מחדש':'לבנות סידור';
+  const L=sched?issues(sched):[],w=new Set(L.filter(x=>x[3]!=null).map(x=>x[3]));
+  for(let i=0;i<14;i++){const s=$('c-'+i);if(i<locked){s.value=sched?.slots[i]||'';s.dataset.p=s.value}s.disabled=!sched||ro||busy;if(!(i%2)){const h=$('h-'+(i>>1));h.textContent='בוקר '+hrs(i);h.disabled=s.disabled;h.title='החלפה בין 8–16 ל-7–15';$('x-'+(i>>1)).hidden=!sched||sched.roni!==i>>1}s.closest('.c').classList.toggle('warn',i<locked&&!!sched&&w.has(i))}
+  $('after').hidden=!sched;$('counts').hidden=$('rw').hidden=!sched;
+  if(!sched){$('bt').textContent='הסידור';$('bs').textContent='עוד לא נבנה סידור לשבוע הזה.';return}
+  const yes=P.filter(p=>oks[p.id]===sched.rev),cur=texts(),stale=A.filter(p=>(sched.src?.[p.id]||'').trim()!==cur[p.id].trim());
+  if(yes.length===4&&party===sched.rev)confetti();party=yes.length<4?sched.rev:'';
+  $('bt').textContent=yes.length===4?'הסידור מאושר':'הסידור, טיוטה';
+  $('bs').textContent=stale.length?'האילוצים השתנו מאז הבנייה: '+stale.map(p=>p.n).join(', ')+'.':'לחיצה על שם מחליפה את העורך, ולחיצה על שעות הבוקר עוברת בין 8–16 ל-7–15.';
+  $('counts').replaceChildren(...P.map(p=>{const t=tally(sched.slots,p.id);const c=el('span',{},p.n+' ',el('b',{textContent:t.c}),` (${t.am} בוקר, ${t.pm} ערב)`);c.dataset.p=p.id;return c}));$('rs').value=sched.roni??'';$('rs').disabled=ro||busy;
+  $('issues').replaceChildren(...RULES.map(([k,t])=>{const h=L.filter(x=>x[0]===k),bad=h.some(x=>x[2]);
+    return el('li',{className:h.length?bad?'bad':'mid':'yes'},el('b',{textContent:h.length?bad?'לא':'חלקי':'כן'}),el('div',{},t,...h.map(x=>el('small',{textContent:x[1]}))))}),
+    ...(sched.seven.some(Boolean)?[el('li',{className:'mid'},el('b',{textContent:'7'}),el('div',{},'משמרת 7: בין 15 ל-16 צריך כיסוי אחר',el('small',{textContent:D.filter((_,d)=>sched.seven[d]).join(', ')})))]:[]));
+  $('okh').textContent=`אישורים: ${yes.length} מתוך 4`;
+  P.forEach(p=>{const b=$('ok-'+p.id),y=yes.includes(p);b.setAttribute('aria-pressed',y);b.textContent=p.n+(y?' אישר':' עוד לא');b.disabled=ro});
+  A.forEach(p=>{for(let i=0;i<14;i+=p===R?2:1){const c=$(`r-${p.id}-${i}`),v=sched.read[p.id][i];c.textContent=V[v];c.dataset.v=v;c.disabled=ro;c.setAttribute('aria-label',`${p.n}, ${slot(i)}: ${V[v]}`)}});
+  $('out').value=wa()}
+
+function open(){unsub.forEach(f=>f());unsub=[];notes={};sched=null;oks={};prevLast=null;loaded=false;A.forEach(p=>dirty[p.id]=false);
+  say('טוען…');paint();const w=week,got=new Set();
+  const err=()=>{if(w===week)say('החיבור לנתונים נפל. כדאי לרענן את הדף.',1)};
+  const slow=setTimeout(()=>{if(w===week&&!loaded)err()},10000);
+  const on=(name,ref,fn)=>unsub.push(ref.onSnapshot(s=>{if(w!==week)return;fn(s);if(!s.metadata.fromCache)got.add(name);
+    if(!loaded&&got.size===4){loaded=true;clearTimeout(slow);say('')}paint()},e=>{clearTimeout(slow);err(e)}));
+  const map=(s,f)=>Object.fromEntries(s.docs.map(d=>[d.id,f(d.data())]));
+  on('n',db.collection(`weeks/${w}/notes`),s=>notes=map(s,x=>x));
+  on('a',db.collection(`weeks/${w}/approvals`),s=>oks=map(s,x=>x.rev));
+  on('s',db.doc('weeks/'+w),s=>sched=s.exists?s.data():null);
+  on('p',db.doc('weeks/'+add(w,-7)),s=>prevLast=s.exists?s.data().slots[13]:null)}
+const go=async n=>{A.forEach(p=>flush(p.id));week=add(week,n);if(db)open();else paint()};
+$('prev').onclick=()=>go(-7);$('next').onclick=()=>go(7);
+
+const fail=()=>say('משהו השתבש. כדאי לנסות שוב.',1);
+const blank=()=>Object.fromEntries(A.map(p=>[p.id,Array.from({length:14},(_,i)=>p===R&&i%2?'no':'ok')]));
+// Reads the editors' free text with fixed Hebrew patterns. Anything it is not sure about goes to `unsure`.
+function readText(text,p,week){
+  const s=Array(14).fill(null),early=[],unsure=[];let def=p===R?null:'ok',limit;
+  const NUM={אחת:1,שתיים:2,שתי:2,שלוש:3,ארבע:4,חמש:5};
+  let t=' '+text.replace(/[׳’`]/g,"'").replace(/[״“”]/g,'"').replace(/[\u200e\u200f\u202a-\u202e]/g,'')+' ';
+  t=t.replace(/(?:עד|מקסימום|לכל היותר|רק)\s+(?:(\d)|(שתי|שתיים|שלוש|ארבע|חמש))\s+משמרות/g,(m,a,b)=>{limit=a?+a:NUM[b];return ' '}).replace(/(?:עד|מקסימום|לכל היותר|רק)\s+משמרת\s+אחת/g,()=>{limit=1;return ' '});
+  t=t.replace(/(\d{1,2})[./](\d{1,2})(?:[./]\d{2,4})?/g,(m,a,b)=>{const k=D.findIndex((_,k)=>dm(add(week,k))===(+a)+'.'+(+b));return k<0?' תאריך-לא-בשבוע ':` ${D[k]} `});
+  t=t.replace(/(?:משמרת\s+)?(?:ב-?|מ-?)?\b7(?::00)?\s*(?:-|–|עד)\s*(?:15|3)(?::00)?\b/g,' משמרת7 ').replace(/(?:משמרת\s+)?(?:ב-?|מ-?)?\b7(?::00)?\b/g,' משמרת7 ');
+  t=t.replace(/(?:ב)?(?:סופ"ש|סופש|סוף\s+ה?שבוע)/g,' שישי שבת ').replace(/([א-ת]{2})\s*[-–]\s*(?=[א-ת]{2})/g,'$1 עד ');
+  const PH=[['LAST',/^(?:ו?(?:רק\s+)?אם\s+(?:אין\s+ברירה|ממש\s+חייבים|חייבים|ממש\s+צריך|צריך)|במקרה\s+(?:ה?כי\s+גרוע|חירום)|בלית\s+ברירה)/],
+    ['AVOID',/^ו?(?:מעדיפה?\s+(?:שלא|לא|בלי)|עדיף\s+(?:שלא|לא|בלי)|אם\s+אפשר\s+(?:שלא|לא|בלי)|פחות)/],
+    ['YES',/^ו?(?:אין\s+(?:לי\s+)?בעיה|לא\s+משנה(?:\s+לי)?|בלי\s+אילוצים|אין\s+(?:לי\s+)?אילוצים)/],
+    ['EXCEPT',/^(?:חוץ|פרט|למעט)(?=\s|מ|ל)\s*/],
+    ['NO',/^ו?(?:לא\s+(?:יכולה?|זמינה?|פנויה?|אפשרי|עובדת?|מתאים|טוב)|אי\s+אפשר|לא|ב?חופשה?|ב?מילואים|חולה|מחלה|ב?חו"ל|בלי|חסומה?)/],
+    ['PREFER',/^ו?(?:מעדיפה?|עדיף|אשמח(?:\s+ל)?|רצוי|הכי\s+טוב)/],
+    ['YES',/^ו?(?:יכולה?|פנויה?|זמינה?|אפשר|פתוחה?|כן|הכול|הכל)/],
+    ['REST',/^ו?[בכ]?(?:כל\s+)?ה?(?:שאר|יתר)(?:\s+(?:הימים|השבוע|ימי\s+השבוע))?/],
+    ['ONLY',/^ו?רק/],['ALL',/^ו?(?:ב?כל\s+ה?שבוע|כל\s+ה?ימים)/],
+    ['BOTH',/^(?:כל\s+היום|יום\s+שלם)/],['SEVEN',/^משמרת7/],['M',/^ו?[בלה]?(?:בוקר|בקרים)/],['E',/^ו?[בלה]?ערב(?:ים)?/],['ON',/^ו?(?:הלאה|אילך)/],['TO',/^עד/]];
+  const STOP=/^(?:ו|או|וגם|גם|אני|לי|יש|יום|ימים|ביום|בימים|וביום|ימי|השבוע|משמרת|משמרות|לעבוד|לעשות|עושה|את|זה|תודה|בבקשה|היי|שלום|של|אז|פה|אבל|מבחינתי|הייתי|רוצה|אם|אפשרי|ב|ל|מ|אחת|אחד|חופשי|לגמרי|ממש|בלבד|טוב|נוח|להיות|אהיה)$/;
+  const toks=[];let q=t;
+  while(q){let m;if(m=/^\s*\n\s*/.exec(q)){toks.push({k:'NL'});q=q.slice(m[0].length);continue}
+    if(m=/^\s+/.exec(q)){q=q.slice(m[0].length);continue}
+    if(m=/^(?:[,.;!?:()]+|-+)/.exec(q)){toks.push({k:'SEP'});q=q.slice(m[0].length);continue}
+    let hit=0;for(const [k,re] of PH){m=re.exec(q);if(m&&m[0]&&(k==='EXCEPT'||!/^[א-ת0-9"']/.test(q.slice(m[0].length)))){toks.push({k});q=q.slice(m[0].length);hit=1;break}}
+    if(hit)continue;
+    m=/^[^\s,.;!?:()]+/.exec(q);const w=m[0];q=q.slice(w.length);
+    const d=/^(ו?(?:ב|ל|ה|מ|ש|כש)?)-?(ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת)$/.exec(w)||/^(ו?[בלמ]?-?)([אבגדהו])'$/.exec(w);
+    if(d)toks.push({k:'DAY',d:d[2].length===1?'אבגדהו'.indexOf(d[2]):D.indexOf(d[2]),from:/מ/.test(d[1])});
+    else if(!STOP.test(w))toks.push({k:'UNK',w})}
+  const MOD=['LAST','AVOID','NO','PREFER','YES'];
+  let c,last=[],prevLead=null,pend=[];
+  const fresh=()=>({days:[],sh:new Set(),mod:null,lead:false,seven:false,only:false,all:false,both:false,unk:[],range:false,any:false});
+  c=fresh();
+  const setS=(i,v)=>{if(!(p===R&&i%2))s[i]=v};
+  const flush=(why)=>{const x=c;c=fresh();if(!x.any){if(x.unk.length)unsure.push(x.unk.join(' '));if(why==='NL'){pend=[];last=[];prevLead=null}return}
+    if(x.days.length&&!x.sh.size&&!x.mod&&!x.only){if(prevLead)x.mod=prevLead,x.lead=true;else if(why==='SEP'){pend.push(...x.days);if(x.unk.length)unsure.push(x.unk.join(' '));return}}
+    else if(x.days.length&&x.sh.size&&!x.mod&&prevLead==='NO'){x.mod='NO';x.lead=true;unsure.push(x.days.map(d=>D[d]).join(' ')+': הבנתי שלא')}
+    let days=x.days.length?[...pend,...x.days]:x.all?[]:pend.length?pend:last;pend=[];
+    const whole=!days.length;if(whole)days=[0,1,2,3,4,5,6];
+    const m=x.mod||'YES',sh=x.both?[]:[...x.sh];
+    if(x.only&&!whole&&x.days.length)def='no';
+    for(const d of days){const A=d*2,o=e=>A+1-e;
+      if(!sh.length){const v={NO:'no',AVOID:'avoid',LAST:'last',PREFER:'prefer',YES:'ok'}[m];if(whole&&m==='YES'){if(p!==R)def='ok';continue}if(x.rest){if(s[A]==null)setS(A,v);if(s[A+1]==null)setS(A+1,v);continue}setS(A,v);setS(A+1,v)}
+      else for(const e of sh){const v={NO:'no',AVOID:'avoid',LAST:'last',PREFER:'prefer',YES:'ok'}[m];setS(A+e,v);
+        if(sh.length===1&&s[o(e)]==null){if(m==='PREFER')setS(o(e),'avoid');else if((m==='YES'||m==='LAST')&&!(whole&&!x.only))setS(o(e),'no')}}
+      if(x.seven&&!early.includes(d))early.push(d)}
+    if(p===R&&!whole&&(m==='YES'||m==='PREFER'))def='no';
+    last=whole?[]:days;prevLead=x.lead&&x.days.length&&why!=='NL'?m:null;if(why==='NL')last=[];
+    if(x.unk.length)unsure.push(x.unk.join(' '))};
+  for(let i=0;i<toks.length;i++){const k=toks[i].k,x=toks[i];
+    if(k==='NL'||k==='SEP'){flush(k);continue}
+    if(k==='UNK'){c.unk.push(x.w);continue}
+    if(k==='DAY'){
+      if(c.range){const a=c.days.length?c.days[c.days.length-1]:0;for(let d=a;d<=x.d;d++)if(!c.days.includes(d))c.days.push(d);c.range=false;c.any=true;c.from=null;continue}
+      if(c.sh.size||(c.mod&&!c.lead&&c.days.length)){const m=c.lead?c.mod:null;flush('AND');if(m){c.mod=m;c.lead=true}prevLead=null}
+      c.days.push(x.d);c.any=true;if(x.from)c.from=x.d;
+      if(x.from&&toks[i+1]?.k!=='TO'&&!c.exc)for(let d=x.d+1;d<7;d++)c.days.push(d);continue}
+    if(k==='TO'){c.range=true;continue}
+    if(k==='ON'){const a=c.days[c.days.length-1];if(a!=null)for(let d=a+1;d<7;d++)if(!c.days.includes(d))c.days.push(d);continue}
+    if(k==='EXCEPT'){flush('AND');last=[];c.mod='NO';c.lead=true;c.exc=true;continue}
+    if(k==='ONLY'){c.only=true;c.any=true;continue}
+    if(k==='ALL'){c.all=true;c.any=true;if(c.mod==null)c.mod=null;continue}
+    if(k==='REST'){flush('AND');last=[];prevLead=null;c.all=c.rest=c.any=true;continue}
+    if(k==='BOTH'){c.both=true;c.any=true;continue}
+    if(k==='SEVEN'){c.seven=true;c.sh.add(0);c.any=true;continue}
+    if(k==='M'||k==='E'){c.sh.add(k==='E'?1:0);c.any=true;continue}
+    if(MOD.includes(k)){const nx=toks.slice(i+1).find(y=>y.k!=='UNK'&&y.k!=='ONLY');
+      if(c.sh.size&&nx&&(nx.k==='M'||nx.k==='E'||nx.k==='SEVEN'))flush('AND');
+      else if(c.mod&&c.sh.size)flush('AND');
+      if(!c.days.length&&!c.sh.size)c.lead=true;
+      if(!(c.mod==='NO'&&k==='YES'))c.mod=k;c.any=true}}
+  flush('NL');
+  // Days written alone and never followed by anything mean: available.
+  for(const d of pend){setS(d*2,'ok');setS(d*2+1,'ok');if(p===R)def='no'}
+  return{read:s.map((v,i)=>p===R&&i%2?'no':v??(def||'ok')),limit,early,unsure}}
+async function interpret(src){const read=blank(),limits={},early={},unsure=[];
+  for(const p of A){early[p.id]=[];if(!src[p.id].trim())continue;const x=readText(src[p.id],p,week);read[p.id]=x.read;early[p.id]=x.early;
+    if(x.limit!=null)limits[p.id]=x.limit;x.unsure.forEach(u=>unsure.push(p.n+': '+u))}
+  await new Promise(r=>setTimeout(r,calm?0:900));return{read,limits,early,unsure}}
+$('build').onclick=async()=>{const w=week,src=texts();A.forEach(p=>flush(p.id));busy=true;say('קורא את האילוצים ומשבץ…');spin();paint();let good=false;$('bt').scrollIntoView({behavior:calm?'auto':'smooth',block:'nearest'});
+  try{const r=await interpret(src);
+    if(w===week){put(plan(r,src,sched?.roni));good=true;say(verdict())}}
+  catch(e){if(w===week)fail(e)}busy=false;await land(good)};
+$('again').onclick=()=>{spin();put(plan({read:sched.read,limits:sched.limits||{},early:sched.early||{},unsure:sched.unsure||[]},sched.src,sched.roni));say(verdict());$('board').scrollIntoView({block:'center'});land(true)};
+$('split').onclick=()=>{const got={};let cur=null;const lines=$('paste').value.replace(/[\u200e\u200f\u202a-\u202e]/g,'').split('\n');
+  const find=n=>A.find(p=>new RegExp('(^|[^א-ת])'+(p===R?'רו?ני':p.n)+'([^א-ת]|$)').test(n));
+  for(const line of lines){const m=/^\s*(?:\[[^\]]*\]\s*|\d[\d./]*,?\s+\d{1,2}:\d{2}(?::\d{2})?\s*[-–]\s*)?([^:\d]{2,40}):\s*(.*)$/.exec(line),stamped=/^\s*(\[|\d[\d./]*,?\s+\d{1,2}:\d{2})/.test(line);
+    const w=m&&find(m[1]);let txt=line;if(w){cur=w;txt=m[2]}else if(stamped){cur=null;continue}else{const h=find(line.trim());if(h&&line.trim()===h.n){cur=h;continue}}
+    if(cur&&txt.trim())(got[cur.id]??=[]).push(txt.trim())}
+  const hit=A.filter(p=>got[p.id]);hit.forEach(p=>{$('n-'+p.id).value=got[p.id].join('\n');dirty[p.id]=true;flush(p.id)});
+  say(hit.length?'עודכנו: '+hit.map(p=>p.n).join(', ')+'.':'לא זוהו שמות של עורכים. כל הודעה צריכה להתחיל בשם ונקודתיים, כמו "רמי: שני ערב".',!hit.length)};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').value);$('copy').textContent='הועתק'}catch{$('out').focus();$('out').select();$('copy').textContent='הטקסט מסומן, אפשר להעתיק'}setTimeout(()=>$('copy').textContent='להעתיק',2500)};
+paint();
+// Shared storage: two functions that check the key carried in the link, polled while the page is visible.
+let pw='',subs=[],cache={},writes=0,gen=0,down=false;
+async function rpc(fn,args){const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({pw,...args}),signal:AbortSignal.timeout(15000)});
+  if(!r.ok)throw{code:'http'};const x=await r.json();if(x.error)throw{code:x.error};return x}
+const snapDoc=p=>({id:p.split('/').pop(),exists:p in cache,data:()=>cache[p],metadata:{fromCache:false}});
+const snapCol=c=>({docs:Object.keys(cache).filter(k=>k.startsWith(c+'/')&&!k.slice(c.length+1).includes('/')).map(snapDoc),metadata:{fromCache:false}});
+const view=s=>s.col?snapCol(s.path):snapDoc(s.path),sig=s=>JSON.stringify(s.col?snapCol(s.path).docs.map(d=>[d.id,d.data()]):cache[s.path]??null);
+const tell=()=>subs.slice().forEach(s=>{const g=sig(s);if(g!==s.last){s.last=g;s.fn(view(s))}});
+async function poll(){if(!subs.length||writes)return;const g=gen,weeks=[...new Set(subs.map(s=>s.path.split('/')[1]))];
+  try{const x=await rpc('shifts_load',{weeks});if(g!==gen||writes)return;if(down){down=false;say('')}cache=x.docs;tell()}
+  catch(e){if(e.code==='password')return lock(NOKEY);if(!down){down=true;say('אין חיבור לנתונים כרגע. מנסה שוב.',1)}}}
+const ref=(path,col)=>({onSnapshot(fn){const s={path,col,fn,last:undefined};subs.push(s);gen++;clearTimeout(ref.t);ref.t=setTimeout(poll);return()=>{subs=subs.filter(x=>x!==s)}},
+  async set(body){writes++;gen++;try{await rpc('shifts_save',{path,body});cache={...cache,[path]:body};gen++;tell()}finally{writes--}}});
+const store={doc:p=>ref(p,false),collection:p=>ref(p,true)};
+setInterval(()=>{if(!document.hidden)poll()},4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+const mem=v=>{try{return v===undefined?localStorage.getItem('shifts-pw'):v===null?localStorage.removeItem('shifts-pw'):localStorage.setItem('shifts-pw',v)}catch{return null}};
+const NOKEY='צריך להיכנס מהקישור המלא שנשלח בקבוצה.';
+function lock(t){subs=[];db=null;mem(null);$('app').hidden=true;$('gate').hidden=false;$('gb').hidden=true;$('gm').textContent=t}
+async function enter(v){pw=v;
+  try{await rpc('shifts_load',{weeks:[]});mem(v);$('gate').hidden=true;$('app').hidden=false;db=store;open()}
+  catch(e){if(e.code==='password')lock(NOKEY);else{$('gate').hidden=false;$('gb').hidden=false;$('gm').textContent='אין חיבור לנתונים. כדאי לנסות שוב בעוד רגע.'}}}
+$('gb').onclick=()=>enter(pw);
+const saved=location.hash.slice(1)||mem();if(saved)enter(saved);else lock(NOKEY);
+}
+</script>
+</body>
+</html>
