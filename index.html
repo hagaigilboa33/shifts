@@ -125,13 +125,14 @@ const tally=(slots,id)=>{let am=0,pm=0,we=0;slots.forEach((x,i)=>{if(x===id){i%2
 let needFor=null,needs=[];
 const needed=read=>{if(needFor!==read){needFor=read;needs=P.flatMap(p=>D.map((_,d)=>[p.id,[d*2,d*2+1].filter(i=>read[p.id][i]==='must')]).filter(x=>x[1].length))}return needs};
 const unmet=(s,read)=>needed(read).filter(([id,l])=>!l.some(i=>s[i]===id));
-function cost(s,read,limits,prev){let c=3000*unmet(s,read).length;
-  for(let i=0;i<14;i++){const x=s[i];if(!x){c+=1000;continue}
+// Two weekend shifts for one person only when somebody is away for the whole weekend.
+function cost(s,read,limits,prev){const WE=P.some(p=>[10,11,12,13].every(i=>read[p.id][i]==='no'))?30:400;let c=3000*unmet(s,read).length;
+  for(let i=0;i<14;i++){const x=s[i];if(!x){c+=i>9?1080:1000;continue}
     const v=read[x][i];c+=v==='no'?5000:W[v];
     const b=i?s[i-1]:prev;if(b===x)c+=i%2?5000:15}
   for(const p of P){const t=tally(s,p.id),cap=Math.min(p.m,limits[p.id]??p.m),d=t.c-Math.min(p.t,cap),u=Math.max(0,Math.abs(t.am-t.pm)-t.c%2);
     if(t.c>cap)c+=5000*(t.c-cap);
-    c+=(d>0?20*d+5*(d-1)+(p.t<4?2:0):-8*d)+2*u*u+30*Math.max(0,t.we-1)}
+    c+=(d>0?20*d+5*(d-1)+(p.t<4?2:0):-8*d)+2*u*u+WE*Math.max(0,t.we-1)}
   return c}
 function solve(read,limits,prev){let seed=7,best=null,bc=1e9;
   const rnd=n=>{seed=(seed*1103515245+12345)%2147483648;return Math.floor(seed/2147483648*n)};
@@ -151,7 +152,7 @@ const early=(q,d)=>!!q.early?.[q.roni===d?'roni':q.slots[d*2]]?.includes(d);
 const hrs=i=>i%2?'16–24':sched?.seven?.[i>>1]?'7–15':'8–16';
 
 // Every rule is re-checked on each paint, so hand edits are checked too. Entry: [rule, text, serious, slot].
-const RULES=[['full','כל 14 המשמרות מאוישות'],['no','אף אחד לא משובץ כשהוא לא יכול'],['must','מי שביקש משמרת קיבל אותה'],['wish','ההעדפות של כולם נשמרו'],['load','כל אחד במספר המשמרות הרגיל'],['even','בוקר וערב מאוזנים'],['week','לכל היותר משמרת אחת לכל אחד בסוף השבוע'],['rest','אין כפולות, ורצוי בלי בוקר אחרי ערב'],['roni','רני בבוקר אחד, ואחד מהארבעה בעריכה'],['src','כולם כתבו אילוצים'],['read','כל הטקסטים הובנו']];
+const RULES=[['full','כל 14 המשמרות מאוישות'],['no','אף אחד לא משובץ כשהוא לא יכול'],['must','מי שביקש משמרת קיבל אותה'],['wish','ההעדפות של כולם נשמרו'],['load','כל אחד במספר המשמרות הרגיל'],['even','בוקר וערב מאוזנים'],['week','משמרת אחת לכל אחד בסוף השבוע, שתיים רק כשחסרים עורכים'],['rest','אין כפולות, ורצוי בלי בוקר אחרי ערב'],['roni','רני בבוקר אחד, ואחד מהארבעה בעריכה'],['src','כולם כתבו אילוצים'],['read','כל הטקסטים הובנו']];
 function issues(s){const L=[],r=s.read,say=(...x)=>L.push(x);
   A.forEach(p=>{if(!(s.src?.[p.id]||'').trim())say('src',p===R?'רני עוד לא כתבה':p.n+' עוד לא כתב, ולכן נחשב פנוי כל השבוע',0)});
   (s.unsure||[]).forEach(u=>say('read','לא בטוח שהבנתי, כדאי לנסח מחדש. '+u,0));
@@ -178,7 +179,7 @@ function issues(s){const L=[],r=s.read,say=(...x)=>L.push(x);
 const verdict=()=>{const n=new Set(issues(sched).map(x=>x[0])).size;return n===0?'הסידור מוכן, וכל התנאים מתקיימים.':n===1?'הסידור מוכן. תנאי אחד לא מתקיים במלואו, הפירוט למטה.':`הסידור מוכן. ${n} תנאים לא מתקיימים במלואם, הפירוט למטה.`};
 
 function el(t,o={},...k){const e=Object.assign(document.createElement(t),o);e.append(...k);return e}
-A.forEach(p=>{const ta=el('textarea',{id:'n-'+p.id,placeholder:'כאן כותבים את המשמרות שלכם חופשי חופשי - '+(p===R?'בוקר אחד: שלישי או רביעי':'ראשון ערב, שני עדיף בוקר, חמישי לא יכול')});
+A.forEach(p=>{const ta=el('textarea',{id:'n-'+p.id,placeholder:'כאן כותבים את המשמרות שלכם חופשי'});
   const lb=el('label',{htmlFor:ta.id},p.n,el('span',{id:'s-'+p.id}));const nd=el('div',{},lb,ta);nd.dataset.p=p.id;$('notes').append(nd);
   ta.oninput=()=>{dirty[p.id]=true;$('s-'+p.id).textContent='שומר…';clearTimeout(timers[p.id]);timers[p.id]=setTimeout(()=>flush(p.id),800)};
   ta.onblur=()=>flush(p.id);
@@ -344,7 +345,7 @@ async function interpret(src){const read=blank(),limits={},early={},unsure=[],ed
     if(x.limit!=null)limits[p.id]=x.limit;x.unsure.forEach(u=>unsure.push(p.n+': '+u));x.edits.forEach(o=>edits.push({id:p.id,...o}))}
   await new Promise(r=>setTimeout(r,calm?0:900));return{read,limits,early,unsure,edits}}
 // Open pages move to a newer published version by themselves, so nobody builds with an old one.
-const VER='63c9e4dbf8';
+const VER='b7e48b7cae';
 async function newer(force){if(!loaded||busy||!force&&(document.hidden||Object.values(dirty).some(Boolean)||document.activeElement?.tagName==='TEXTAREA'))return false;
   try{const t=await(await fetch(location.pathname+'?c='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(5000)})).text(),v=/const VER='(\w+)'/.exec(t)?.[1];
     if(!v||v===VER||location.search==='?v='+v)return false;await Promise.all(A.map(p=>flush(p.id)));if(Object.values(dirty).some(Boolean))return false;location.replace(location.pathname+'?v='+v+location.hash);return true}catch{return false}}
