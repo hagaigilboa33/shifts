@@ -128,7 +128,7 @@ const unmet=(s,read)=>needed(read).filter(([id,l])=>!l.some(i=>s[i]===id));
 function cost(s,read,limits,prev){let c=3000*unmet(s,read).length;
   for(let i=0;i<14;i++){const x=s[i];if(!x){c+=1000;continue}
     const v=read[x][i];c+=v==='no'?5000:W[v];
-    const b=i?s[i-1]:prev;if(b===x)c+=i%2?5000:30}
+    const b=i?s[i-1]:prev;if(b===x)c+=i%2?5000:15}
   for(const p of P){const t=tally(s,p.id),cap=Math.min(p.m,limits[p.id]??p.m),d=t.c-Math.min(p.t,cap),u=Math.max(0,Math.abs(t.am-t.pm)-t.c%2);
     if(t.c>cap)c+=5000*(t.c-cap);
     c+=(d>0?20*d+5*(d-1)+(p.t<4?2:0):-8*d)+2*u*u+30*Math.max(0,t.we-1)}
@@ -151,7 +151,7 @@ const early=(q,d)=>!!q.early?.[q.roni===d?'roni':q.slots[d*2]]?.includes(d);
 const hrs=i=>i%2?'16–24':sched?.seven?.[i>>1]?'7–15':'8–16';
 
 // Every rule is re-checked on each paint, so hand edits are checked too. Entry: [rule, text, serious, slot].
-const RULES=[['full','כל 14 המשמרות מאוישות'],['no','אף אחד לא משובץ כשהוא לא יכול'],['must','מי שביקש משמרת קיבל אותה'],['wish','ההעדפות של כולם נשמרו'],['load','כל אחד במספר המשמרות הרגיל'],['even','בוקר וערב מאוזנים'],['week','לכל היותר משמרת אחת לכל אחד בסוף השבוע'],['rest','אין כפולות ואין בוקר אחרי ערב'],['roni','רני בבוקר אחד, ואחד מהארבעה בעריכה'],['src','כולם כתבו אילוצים'],['read','כל הטקסטים הובנו']];
+const RULES=[['full','כל 14 המשמרות מאוישות'],['no','אף אחד לא משובץ כשהוא לא יכול'],['must','מי שביקש משמרת קיבל אותה'],['wish','ההעדפות של כולם נשמרו'],['load','כל אחד במספר המשמרות הרגיל'],['even','בוקר וערב מאוזנים'],['week','לכל היותר משמרת אחת לכל אחד בסוף השבוע'],['rest','אין כפולות, ורצוי בלי בוקר אחרי ערב'],['roni','רני בבוקר אחד, ואחד מהארבעה בעריכה'],['src','כולם כתבו אילוצים'],['read','כל הטקסטים הובנו']];
 function issues(s){const L=[],r=s.read,say=(...x)=>L.push(x);
   A.forEach(p=>{if(!(s.src?.[p.id]||'').trim())say('src',p===R?'רני עוד לא כתבה':p.n+' עוד לא כתב, ולכן נחשב פנוי כל השבוע',0)});
   (s.unsure||[]).forEach(u=>say('read','לא בטוח שהבנתי, כדאי לנסח מחדש. '+u,0));
