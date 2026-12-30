@@ -260,6 +260,9 @@ function readText(text,p,week){
   t=t.replace(/(?:עד|מקסימום|לכל היותר|רק)\s+(?:(\d)|(שתי|שתיים|שלוש|ארבע|חמש))\s+משמרות/g,(m,a,b)=>{limit=a?+a:NUM[b];return ' '}).replace(/(?:עד|מקסימום|לכל היותר|רק)\s+משמרת\s+אחת/g,()=>{limit=1;return ' '});
   t=t.replace(/(\d{1,2})[./](\d{1,2})(?:[./]\d{2,4})?/g,(m,a,b)=>{const k=D.findIndex((_,k)=>dm(add(week,k))===(+a)+'.'+(+b));return k<0?' תאריך-לא-בשבוע ':` ${D[k]} `});
   t=t.replace(/(?:משמרת\s+)?(?:ב-?|מ-?)?\b7(?::00)?\s*(?:-|–|עד)\s*(?:15|3)(?::00)?\b/g,' משמרת7 ').replace(/(?:משמרת\s+)?(?:ב-?|מ-?)?\b7(?::00)?\b/g,' משמרת7 ');
+  // "שני 7 עורך": working as an editor that day, so not available for the homepage at all.
+  t=t.replace(/[^\n,.;]+/g,c=>{const days=c.match(/ראשון|שני(?![א-ת])|שלישי|רביעי|חמישי|שישי|שבת/g);
+    return days&&/(^|[^א-ת])[כב]?(?:עורך|עורכת|עריכה)(?![א-ת])/.test(c)&&!/(^|\s)(?:ש?לא|בלי)(\s|$)/.test(c)?` ${days.join(' ')} לא יכול `:c});
   // "סופש - שישי בוקר" is a heading: the weekend shift is Friday, so Saturday is out.
   t=t.replace(/(?:ב)?(?:סופ"ש|סופש|סוף\s+ה?שבוע)\s*[-–:]\s*([^\n]*(?:שישי|שבת)[^\n]*)/g,(m,l)=>{const f=/שישי/.test(l),s=/שבת/.test(l);
     return f&&s||/(^|\s)ש?לא(\s|$)|אי אפשר|חוץ|בלי/.test(l)?'\n'+l:`\n${f?'שבת':'שישי'} ${/עדי[ףפ]/.test(l)?'עדיף שלא':'לא יכול'}\n${l}`});
