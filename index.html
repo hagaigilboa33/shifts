@@ -84,7 +84,6 @@ body{margin:0}[hidden]{display:none!important}
 <section class="band" style="padding-top:0"><div class="in">
 <h2>מה האילוצים שלך השבוע?</h2><p class="soft">כותבים חופשי, כמו בקבוצה. נשמר לבד. יום שלא מוזכר נחשב פנוי.</p>
 <div class="notes" id="notes"></div>
-<details><summary>להדביק הודעות מקבוצת הוואטסאפ</summary><div><textarea id="paste" aria-label="הודעות מהקבוצה" placeholder="הודעות של כמה עורכים יחד, עם השמות"></textarea><button id="split">לחלק בין העורכים</button><p class="soft">מחליף את מה שכתוב אצל מי שמופיע בהודעות.</p></div></details>
 <div class="row" style="margin-top:8px"><button class="main" id="build" disabled>לבנות סידור</button><p id="msg" role="status">טוען…</p></div>
 </div></section>
 <section><div class="band" style="padding-block:0"><div class="in"><h2 id="bt">הסידור</h2><p class="soft" id="bs"></p>
@@ -218,7 +217,7 @@ function paint(){
   D.forEach((d,k)=>$('d-'+k).textContent=dm(add(week,k)));
   A.forEach(p=>{const t=$('n-'+p.id);t.readOnly=ro||!db;
     if(!dirty[p.id]&&document.activeElement!==t){const v=notes[p.id]?.text||'';if(t.value!==v)t.value=v;$('s-'+p.id).textContent=v?'נשמר':''}});
-  $('build').disabled=$('split').disabled=!loaded||ro||busy;$('again').disabled=ro||busy;
+  $('build').disabled=!loaded||ro||busy;$('again').disabled=ro||busy;
   $('build').textContent=sched?'לבנות סידור מחדש':'לבנות סידור';
   const L=sched?issues(sched):[],w=new Set(L.filter(x=>x[3]!=null).map(x=>x[3]));
   for(let i=0;i<14;i++){const s=$('c-'+i);if(i<locked){s.value=sched?.slots[i]||'';s.dataset.p=s.value}s.disabled=!sched||ro||busy;if(!(i%2)){const h=$('h-'+(i>>1));h.textContent='בוקר '+hrs(i);h.disabled=s.disabled;h.title='החלפה בין 8–16 ל-7–15';$('x-'+(i>>1)).hidden=!sched||sched.roni!==i>>1}s.closest('.c').classList.toggle('warn',i<locked&&!!sched&&w.has(i))}
@@ -338,13 +337,6 @@ $('build').onclick=async()=>{const w=week,src=texts();A.forEach(p=>flush(p.id));
     if(w===week){put(plan(r,src,sched?.roni));good=true;say(verdict())}}
   catch(e){if(w===week)fail(e)}busy=false;await land(good)};
 $('again').onclick=()=>{spin();put(plan({read:sched.read,limits:sched.limits||{},early:sched.early||{},unsure:sched.unsure||[]},sched.src,sched.roni));say(verdict());$('board').scrollIntoView({block:'center'});land(true)};
-$('split').onclick=()=>{const got={};let cur=null;const lines=$('paste').value.replace(/[\u200e\u200f\u202a-\u202e]/g,'').split('\n');
-  const find=n=>A.find(p=>new RegExp('(^|[^א-ת])'+(p===R?'רו?ני':p.n)+'([^א-ת]|$)').test(n));
-  for(const line of lines){const m=/^\s*(?:\[[^\]]*\]\s*|\d[\d./]*,?\s+\d{1,2}:\d{2}(?::\d{2})?\s*[-–]\s*)?([^:\d]{2,40}):\s*(.*)$/.exec(line),stamped=/^\s*(\[|\d[\d./]*,?\s+\d{1,2}:\d{2})/.test(line);
-    const w=m&&find(m[1]);let txt=line;if(w){cur=w;txt=m[2]}else if(stamped){cur=null;continue}else{const h=find(line.trim());if(h&&line.trim()===h.n){cur=h;continue}}
-    if(cur&&txt.trim())(got[cur.id]??=[]).push(txt.trim())}
-  const hit=A.filter(p=>got[p.id]);hit.forEach(p=>{$('n-'+p.id).value=got[p.id].join('\n');dirty[p.id]=true;flush(p.id)});
-  say(hit.length?'עודכנו: '+hit.map(p=>p.n).join(', ')+'.':'לא זוהו שמות של עורכים. כל הודעה צריכה להתחיל בשם ונקודתיים, כמו "רמי: שני ערב".',!hit.length)};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').value);$('copy').textContent='הועתק'}catch{$('out').focus();$('out').select();$('copy').textContent='הטקסט מסומן, אפשר להעתיק'}setTimeout(()=>$('copy').textContent='להעתיק',2500)};
 paint();
 // Shared storage: two functions that check the key carried in the link, polled while the page is visible.
