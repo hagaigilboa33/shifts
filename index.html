@@ -69,7 +69,7 @@ td button[data-v=no]{text-decoration:line-through;color:var(--bad)}td button[dat
 #board{grid-template:none/max(88px,calc(5vw + 68px)) minmax(0,1fr) minmax(0,1fr)}.day>*{grid-row:calc(var(--k) + 1)!important}.dh{grid-column:1;align-self:center;padding:0 max(5vw,16px) 0 0;text-align:start;font-size:clamp(20px,5.6vw,28px)}.c{padding:8px 8px 18px}.c.am{grid-column:2}.c.pm{grid-column:3;padding-bottom:18px}.day:last-of-type .c{padding-bottom:92px}
 .sky{grid-row:1/8!important}.sky.d{grid-column:2}.sky.n{grid-column:3}.sun{width:130px;height:130px;left:-30px}.moon{width:52px;height:52px;bottom:34px;left:14px}.mg select,.c em{height:50px;line-height:50px;font-size:36px}}
 @media(max-width:560px){.notes,.two{grid-template-columns:1fr}textarea{min-height:84px}td button{font-size:13px}}
-body{margin:0}[hidden]{display:none!important}
+body{margin:0}.ed{display:block;position:relative;font-size:14px;font-weight:700;margin-top:14px}.ed:empty{display:none}[hidden]{display:none!important}
 #gate{min-height:100vh;display:grid;align-content:center;justify-items:center;gap:18px;text-align:center;padding:24px;background:linear-gradient(#79c8ff,#bfe6ff 50%,#ffe3a1);color:#14162b}
 </style>
 </head>
@@ -196,7 +196,7 @@ D.forEach((d,k)=>{const cell=e=>{const i=k*2+e,s=el('select',{id:'c-'+i});s.setA
     s.append(el('option',{value:'',textContent:'—'}),...P.map(p=>el('option',{value:p.id,textContent:p.n})));
     s.onchange=()=>{const q={...sched,slots:sched.slots.slice(),seven:sched.seven.slice()};q.slots[i]=s.value;if(!e)q.seven[k]=early(q,k);put(q)};
     const h=e?el('span',{className:'h',textContent:'ערב 16–24'}):el('button',{id:'h-'+k});if(!e)h.onclick=()=>{const seven=sched.seven.slice();seven[k]=!seven[k];put({...sched,seven})};
-    return el('div',{className:'c '+(e?'pm':'am')},h,...(e?[]:[el('div',{id:'x-'+k,hidden:true},Object.assign(el('em',{textContent:'רני'}),{id:'e-'+k}),el('span',{textContent:'ובעריכה:'}))]),el('div',{className:'mg'},s))};
+    return el('div',{className:'c '+(e?'pm':'am')},h,...(e?[]:[el('div',{id:'x-'+k,hidden:true},Object.assign(el('em',{textContent:'רני'}),{id:'e-'+k}),el('span',{textContent:'ובעריכה:'}))]),el('div',{className:'mg'},s),el('span',{className:'ed',id:'ed-'+(k*2+e)}))};
   const day=el('div',{className:'day'},el('div',{className:'dh'},d,el('small',{id:'d-'+k})),cell(0),cell(1));day.style.setProperty('--k',k);$('board').append(day);$('e-'+k).dataset.p='roni';
   [0,1].forEach(e=>$('c-'+(k*2+e)).style.setProperty('--r',[-2,1.5,-1,2.5,1,-2.5,2][(k+e*3)%7]+'deg'));
   const tr=el('tr',{},el('th',{textContent:d,scope:'row'}));
@@ -216,8 +216,11 @@ function confetti(){if(calm)return;const C=['#ff8f63','#4fd6c8','#bda8ff','#bfe8
   for(let i=0;i<70;i++){const e=el('i',{className:'cf'});e.style.cssText=`left:${Math.random()*100}vw;background:${C[i%6]};--x:${Math.random()*160-80}px;animation-delay:${Math.random()*.9}s`;document.body.append(e);setTimeout(()=>e.remove(),4200)}}
 {let x=0,h='';for(let i=0;x<1200;i++){const w=34+i*37%46,t=20+i*29%52;h+=`<rect x="${x}" y="${84-t}" width="${w+1}" height="${t}" fill="${i%2?'#120f38':'#1b174a'}"/>`;
   for(let k=0;k<3;k++)if((i*7+k*5)%4<2&&t>28)h+=`<rect x="${x+7+k*11}" y="${84-t+9+(k*13)%22}" width="5" height="7" fill="#ffd97a"/>`;x+=w}$('city').innerHTML=h}
+// People who are on an editor shift that day, as they wrote it.
+const edHours=x=>x.e===1?'16–24':x.seven?'7–15':'8–16';
+const editors=k=>(sched.edits||[]).filter(x=>x.d===k).map(x=>`${by(x.id).n} ${x.id==='roni'?'עורכת':'עורך'}${x.e==null?'':(x.e?' ערב ':' בוקר ')+edHours(x)}`);
 function wa(){const s=sched.slots,n=i=>s[i]?by(s[i]).n:'חסר';
-  return `*סידור הומפייג'יסטים, ${dm(week)} עד ${dm(add(week,6))}*\n\n`+D.map((d,k)=>`*${d} ${dm(add(week,k))}*\nבוקר (${hrs(k*2)}): ${sched.roni===k?`רני בהומפייג', ${n(k*2)} בעריכה`:n(k*2)}\nערב (16–24): ${n(k*2+1)}`).join('\n')+'\n\nמאשרים?'}
+  return `*סידור הומפייג'יסטים, ${dm(week)} עד ${dm(add(week,6))}*\n\n`+D.map((d,k)=>`*${d} ${dm(add(week,k))}*\nבוקר (${hrs(k*2)}): ${sched.roni===k?`רני בהומפייג', ${n(k*2)} בעריכה`:n(k*2)}\nערב (16–24): ${n(k*2+1)}${editors(k).map(x=>'\n'+x).join('')}`).join('\n')+'\n\nמאשרים?'}
 function paint(){
   $('wk').textContent=dm(week)+' עד '+dm(add(week,6));
   D.forEach((d,k)=>$('d-'+k).textContent=dm(add(week,k)));
@@ -227,6 +230,7 @@ function paint(){
   $('build').textContent=sched?'לבנות סידור מחדש':'לבנות סידור';
   const L=sched?issues(sched):[],w=new Set(L.filter(x=>x[3]!=null).map(x=>x[3]));
   for(let i=0;i<14;i++){const s=$('c-'+i);if(i<locked){s.value=sched?.slots[i]||'';s.dataset.p=s.value}s.disabled=!sched||ro||busy;if(!(i%2)){const h=$('h-'+(i>>1));h.textContent='בוקר '+hrs(i);h.disabled=s.disabled;h.title='החלפה בין 8–16 ל-7–15';$('x-'+(i>>1)).hidden=!sched||sched.roni!==i>>1}s.closest('.c').classList.toggle('warn',i<locked&&!!sched&&w.has(i))}
+  for(let i=0;i<14;i++)$('ed-'+i).textContent=busy||!sched?'':(sched.edits||[]).filter(x=>x.d*2+(x.e||0)===i).map(x=>`${by(x.id).n} ${x.id==='roni'?'עורכת':'עורך'}${x.e==null?'':' '+edHours(x)}`).join(', ');
   $('after').hidden=!sched;$('pw').hidden=$('counts').hidden=$('rw').hidden=!sched;$('pb').disabled=busy;if(sched)$('pt').value=peter();else $('pt').hidden=true;
   if(!sched){$('bt').textContent='הסידור';$('bs').textContent='עוד לא נבנה סידור לשבוע הזה.';return}
   const yes=P.filter(p=>oks[p.id]===sched.rev),cur=texts(),stale=A.filter(p=>(sched.src?.[p.id]||'').trim()!==cur[p.id].trim());
@@ -260,15 +264,18 @@ const fail=()=>say('משהו השתבש. כדאי לנסות שוב.',1);
 const blank=()=>Object.fromEntries(A.map(p=>[p.id,Array.from({length:14},(_,i)=>p===R&&i%2?'no':'ok')]));
 // Reads the editors' free text with fixed Hebrew patterns. Anything it is not sure about goes to `unsure`.
 function readText(text,p,week){
-  const s=Array(14).fill(null),early=[],unsure=[];let def=p===R?null:'ok',limit;
+  const s=Array(14).fill(null),early=[],unsure=[],edits=[];let def=p===R?null:'ok',limit;
   const NUM={אחת:1,שתיים:2,שתי:2,שלוש:3,ארבע:4,חמש:5};
   let t=' '+text.replace(/[׳’`]/g,"'").replace(/[״“”]/g,'"').replace(/[\u200e\u200f\u202a-\u202e]/g,'')+' ';
   t=t.replace(/(?:עד|מקסימום|לכל היותר|רק)\s+(?:(\d)|(שתי|שתיים|שלוש|ארבע|חמש))\s+משמרות/g,(m,a,b)=>{limit=a?+a:NUM[b];return ' '}).replace(/(?:עד|מקסימום|לכל היותר|רק)\s+משמרת\s+אחת/g,()=>{limit=1;return ' '});
   t=t.replace(/(\d{1,2})[./](\d{1,2})(?:[./]\d{2,4})?/g,(m,a,b)=>{const k=D.findIndex((_,k)=>dm(add(week,k))===(+a)+'.'+(+b));return k<0?' תאריך-לא-בשבוע ':` ${D[k]} `});
   t=t.replace(/(?:משמרת\s+)?(?:ב-?|מ-?)?\b7(?::00)?\s*(?:-|–|עד)\s*(?:15|3)(?::00)?\b/g,' משמרת7 ').replace(/(?:משמרת\s+)?(?:ב-?|מ-?)?\b7(?::00)?\b/g,' משמרת7 ');
-  // "שני 7 עורך": working as an editor that day, so not available for the homepage at all.
+  // "שני 7 עורך", "רני צריכה אותי ערב": working as an editor that day, so not on the homepage, and the schedule says so.
   t=t.replace(/[^\n,.;]+/g,c=>{const days=c.match(/ראשון|שני(?![א-ת])|שלישי|רביעי|חמישי|שישי|שבת/g);
-    return days&&/(^|[^א-ת])[כב]?(?:עורך|עורכת|עריכה)(?![א-ת])/.test(c)&&!/(^|\s)(?:ש?לא|בלי)(\s|$)/.test(c)?` ${days.join(' ')} לא יכול `:c});
+    if(!days||/(^|\s)(?:ש?לא|בלי)(\s|$)|הומפ/.test(c)||!/(^|[^א-ת])[כב]?(?:עורך|עורכת|עריכה|דסק)(?![א-ת])|(?:רוצה|רוצים|צריך|צריכה|צריכים|ביקשה?|ביקשו|מבקשת?|מבקשים)\s+(?:אותי|ממני|שאתן|שאהיה|שאעשה|שאעבוד|שאבוא|שאגיע)(?![א-ת])/.test(c))return c;
+    const m=/בוקר|משמרת7/.test(c),v=/ערב/.test(c),seven=/משמרת7/.test(c);
+    for(const x of new Set(days)){const d=D.indexOf(x);if(m||!v)edits.push({d,e:m?0:null,seven});if(v)edits.push({d,e:1,seven:false})}
+    return ` ${days.join(' ')} לא יכול `});
   // "סופש - שישי בוקר" is a heading: the weekend shift is Friday, so Saturday is out.
   t=t.replace(/(?:ב)?(?:סופ"ש|סופש|סוף\s+ה?שבוע)\s*[-–:]\s*([^\n]*(?:שישי|שבת)[^\n]*)/g,(m,l)=>{const f=/שישי/.test(l),s=/שבת/.test(l);
     return f&&s||/(^|\s)ש?לא(\s|$)|אי אפשר|חוץ|בלי/.test(l)?'\n'+l:`\n${f?'שבת':'שישי'} ${/עדי[ףפ]/.test(l)?'עדיף שלא':'לא יכול'}\n${l}`});
@@ -343,13 +350,13 @@ function readText(text,p,week){
   flush('NL');
   // Days written alone and never followed by anything mean: available.
   for(const d of pend){setS(d*2,'ok');setS(d*2+1,'ok');if(p===R)def='no'}
-  return{read:s.map((v,i)=>p===R&&i%2?'no':v??(def||'ok')),limit,early,unsure}}
-async function interpret(src){const read=blank(),limits={},early={},unsure=[];
+  return{read:s.map((v,i)=>p===R&&i%2?'no':v??(def||'ok')),limit,early,unsure,edits}}
+async function interpret(src){const read=blank(),limits={},early={},unsure=[],edits=[];
   for(const p of A){early[p.id]=[];if(!src[p.id].trim())continue;const x=readText(src[p.id],p,week);read[p.id]=x.read;early[p.id]=x.early;
-    if(x.limit!=null)limits[p.id]=x.limit;x.unsure.forEach(u=>unsure.push(p.n+': '+u))}
-  await new Promise(r=>setTimeout(r,calm?0:900));return{read,limits,early,unsure}}
+    if(x.limit!=null)limits[p.id]=x.limit;x.unsure.forEach(u=>unsure.push(p.n+': '+u));x.edits.forEach(o=>edits.push({id:p.id,...o}))}
+  await new Promise(r=>setTimeout(r,calm?0:900));return{read,limits,early,unsure,edits}}
 // Open pages move to a newer published version by themselves, so nobody builds with an old one.
-const VER='63804b88ac';
+const VER='9e5dc8a956';
 async function newer(force){if(!loaded||busy||!force&&(document.hidden||Object.values(dirty).some(Boolean)||document.activeElement?.tagName==='TEXTAREA'))return false;
   try{const t=await(await fetch(location.pathname+'?c='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(5000)})).text(),v=/const VER='(\w+)'/.exec(t)?.[1];
     if(!v||v===VER||location.search==='?v='+v)return false;await Promise.all(A.map(p=>flush(p.id)));if(Object.values(dirty).some(Boolean))return false;location.replace(location.pathname+'?v='+v+location.hash);return true}catch{return false}}
@@ -358,9 +365,9 @@ $('build').onclick=async()=>{if(await newer(true))return;const w=week,src=texts(
   try{const r=await interpret(src);
     if(w===week){put(plan(r,src,sched?.roni));good=true;say(verdict())}}
   catch(e){if(w===week)fail(e)}busy=false;await land(good)};
-$('again').onclick=()=>{spin();put(plan({read:sched.read,limits:sched.limits||{},early:sched.early||{},unsure:sched.unsure||[]},sched.src,sched.roni));say(verdict());$('board').scrollIntoView({block:'center'});land(true)};
+$('again').onclick=()=>{spin();put(plan({read:sched.read,limits:sched.limits||{},early:sched.early||{},unsure:sched.unsure||[],edits:sched.edits||[]},sched.src,sched.roni));say(verdict());$('board').scrollIntoView({block:'center'});land(true)};
 const peter=()=>D.map((d,k)=>{const s=sched.slots,n=i=>s[i]?by(s[i]).n:'חסר';
-  return `${d} - ${sched.roni===k?`רני (${n(k*2)} בעריכה)`:n(k*2)}${sched.seven?.[k]?' (7–15)':''}, ${n(k*2+1)}`}).join('\n');
+  return `${d} - ${sched.roni===k?`רני (${n(k*2)} בעריכה)`:n(k*2)}${sched.seven?.[k]?' (7–15)':''}, ${n(k*2+1)}${editors(k).map(x=>` (${x})`).join('')}`}).join('\n');
 $('pb').onclick=async()=>{const t=$('pt');t.hidden=false;t.value=peter();try{await navigator.clipboard.writeText(t.value);$('pb').textContent='הועתק, אפשר להדביק בוואטסאפ'}catch{t.focus();t.select();$('pb').textContent='הטקסט מסומן, אפשר להעתיק'}setTimeout(()=>$('pb').textContent='להעתיק סידור לפטר',3000)};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').value);$('copy').textContent='הועתק'}catch{$('out').focus();$('out').select();$('copy').textContent='הטקסט מסומן, אפשר להעתיק'}setTimeout(()=>$('copy').textContent='להעתיק',2500)};
 paint();
