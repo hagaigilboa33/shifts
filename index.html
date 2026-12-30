@@ -87,7 +87,7 @@ body{margin:0}[hidden]{display:none!important}
 <div class="row" style="margin-top:8px"><button class="main" id="build" disabled>לבנות סידור</button><p id="msg" role="status">טוען…</p></div>
 </div></section>
 <section><div class="band" style="padding-block:0"><div class="in"><h2 id="bt">הסידור</h2><p class="soft" id="bs"></p>
-</div></div><div id="board"><div class="sky d" aria-hidden="true"><i class="sun"></i><i class="cl" style="top:38%;right:12%"></i><i class="cl" style="top:66%;right:52%"></i></div><div class="sky n" aria-hidden="true"><i class="stars"></i><i class="moon"></i><svg viewBox="0 0 1200 84" preserveAspectRatio="xMidYMax slice" id="city"></svg></div></div><div class="band" style="padding-top:0"><div class="in"><div id="counts"></div><p class="row" id="rw" style="margin-top:12px" hidden><label for="rs">רני בהומפייג'</label><select id="rs"></select></p>
+</div></div><div id="board"><div class="sky d" aria-hidden="true"><i class="sun"></i><i class="cl" style="top:38%;right:12%"></i><i class="cl" style="top:66%;right:52%"></i></div><div class="sky n" aria-hidden="true"><i class="stars"></i><i class="moon"></i><svg viewBox="0 0 1200 84" preserveAspectRatio="xMidYMax slice" id="city"></svg></div></div><div class="band" style="padding-top:0"><div class="in"><div id="pw" style="margin-top:20px" hidden><button class="main" id="pb">להעתיק סידור לפטר</button><textarea id="pt" readonly hidden aria-label="הסידור לפטר" style="margin-top:12px;max-width:420px;min-height:196px"></textarea></div><div id="counts"></div><p class="row" id="rw" style="margin-top:12px" hidden><label for="rs">רני בהומפייג'</label><select id="rs"></select></p>
 <div id="after" hidden>
 <div class="two"><div><h2>בדיקת התנאים</h2><ul id="issues"></ul></div>
 <div><h2 id="okh">אישורים</h2><p class="soft">כל שינוי בסידור מאפס את האישורים.</p><div class="row" id="oks" style="margin-top:10px"></div></div></div>
@@ -221,7 +221,7 @@ function paint(){
   $('build').textContent=sched?'לבנות סידור מחדש':'לבנות סידור';
   const L=sched?issues(sched):[],w=new Set(L.filter(x=>x[3]!=null).map(x=>x[3]));
   for(let i=0;i<14;i++){const s=$('c-'+i);if(i<locked){s.value=sched?.slots[i]||'';s.dataset.p=s.value}s.disabled=!sched||ro||busy;if(!(i%2)){const h=$('h-'+(i>>1));h.textContent='בוקר '+hrs(i);h.disabled=s.disabled;h.title='החלפה בין 8–16 ל-7–15';$('x-'+(i>>1)).hidden=!sched||sched.roni!==i>>1}s.closest('.c').classList.toggle('warn',i<locked&&!!sched&&w.has(i))}
-  $('after').hidden=!sched;$('counts').hidden=$('rw').hidden=!sched;
+  $('after').hidden=!sched;$('pw').hidden=$('counts').hidden=$('rw').hidden=!sched;$('pb').disabled=busy;if(sched)$('pt').value=peter();else $('pt').hidden=true;
   if(!sched){$('bt').textContent='הסידור';$('bs').textContent='עוד לא נבנה סידור לשבוע הזה.';return}
   const yes=P.filter(p=>oks[p.id]===sched.rev),cur=texts(),stale=A.filter(p=>(sched.src?.[p.id]||'').trim()!==cur[p.id].trim());
   if(yes.length===4&&party===sched.rev)confetti();party=yes.length<4?sched.rev:'';
@@ -337,6 +337,9 @@ $('build').onclick=async()=>{const w=week,src=texts();A.forEach(p=>flush(p.id));
     if(w===week){put(plan(r,src,sched?.roni));good=true;say(verdict())}}
   catch(e){if(w===week)fail(e)}busy=false;await land(good)};
 $('again').onclick=()=>{spin();put(plan({read:sched.read,limits:sched.limits||{},early:sched.early||{},unsure:sched.unsure||[]},sched.src,sched.roni));say(verdict());$('board').scrollIntoView({block:'center'});land(true)};
+const peter=()=>D.map((d,k)=>{const s=sched.slots,n=i=>s[i]?by(s[i]).n:'חסר';
+  return `${d} - ${sched.roni===k?`רני (${n(k*2)} בעריכה)`:n(k*2)}${sched.seven?.[k]?' (7–15)':''}, ${n(k*2+1)}`}).join('\n');
+$('pb').onclick=async()=>{const t=$('pt');t.hidden=false;t.value=peter();try{await navigator.clipboard.writeText(t.value);$('pb').textContent='הועתק, אפשר להדביק בוואטסאפ'}catch{t.focus();t.select();$('pb').textContent='הטקסט מסומן, אפשר להעתיק'}setTimeout(()=>$('pb').textContent='להעתיק סידור לפטר',3000)};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').value);$('copy').textContent='הועתק'}catch{$('out').focus();$('out').select();$('copy').textContent='הטקסט מסומן, אפשר להעתיק'}setTimeout(()=>$('copy').textContent='להעתיק',2500)};
 paint();
 // Shared storage: two functions that check the key carried in the link, polled while the page is visible.
