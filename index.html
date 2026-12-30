@@ -113,7 +113,7 @@ const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 const add=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return iso(new Date(y,m-1,d+n))};
 const dm=s=>{const [,m,d]=s.split('-').map(Number);return d+'.'+m};
 const slot=i=>D[i>>1]+(i%2?' ערב':' בוקר');
-const now=new Date();let week=add(iso(now),(7-now.getDay())%7);
+const now=new Date();let week=add(iso(now),7-now.getDay());
 let db=null,ro=false,busy=false,unsub=[],loaded=false,notes={},sched=null,prevLast=null,oks={};
 const dirty={},timers={},chain={};
 const say=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'bad':''};
