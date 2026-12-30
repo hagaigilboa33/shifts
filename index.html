@@ -105,8 +105,8 @@ const SUPABASE_URL="https://uqgkdwmurpqrmgexfbsb.supabase.co",SUPABASE_KEY="sb_p
 const $=i=>document.getElementById(i);
 const P=[{id:'hagai',n:'חגי',t:4,m:5},{id:'ofer',n:'עופר',t:4,m:5},{id:'rami',n:'רמי',t:4,m:5},{id:'yuval',n:'יובל',t:2,m:4}];
 const D=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
-const V={ok:'פנוי',prefer:'עדיף',avoid:'עדיף שלא',last:'אין ברירה',no:'לא יכול'},VK=Object.keys(V);
-const W={ok:0,prefer:-4,avoid:10,last:32};
+const V={ok:'פנוי',must:'מבקש',prefer:'עדיף',avoid:'עדיף שלא',last:'אין ברירה',no:'לא יכול'},VK=Object.keys(V);
+const W={ok:0,must:-6,prefer:-4,avoid:10,last:32};
 const R={id:'roni',n:'רני'},A=[...P,R];
 const by=id=>A.find(p=>p.id===id);
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -124,7 +124,11 @@ const save=(path,data)=>{const run=async()=>{try{await db.doc(path).set(data);re
 
 // Each person: total near the usual load, mornings and evenings even, one weekend shift.
 const tally=(slots,id)=>{let am=0,pm=0,we=0;slots.forEach((x,i)=>{if(x===id){i%2?pm++:am++;if(i>9)we++}});return{am,pm,we,c:am+pm}};
-function cost(s,read,limits,prev){let c=0;
+// A requested shift has to be given. A whole requested day is met by either of its shifts.
+let needFor=null,needs=[];
+const needed=read=>{if(needFor!==read){needFor=read;needs=P.flatMap(p=>D.map((_,d)=>[p.id,[d*2,d*2+1].filter(i=>read[p.id][i]==='must')]).filter(x=>x[1].length))}return needs};
+const unmet=(s,read)=>needed(read).filter(([id,l])=>!l.some(i=>s[i]===id));
+function cost(s,read,limits,prev){let c=3000*unmet(s,read).length;
   for(let i=0;i<14;i++){const x=s[i];if(!x){c+=1000;continue}
     const v=read[x][i];c+=v==='no'?5000:W[v];
     const b=i?s[i-1]:prev;if(b===x)c+=i%2?5000:30}
@@ -142,7 +146,7 @@ function solve(read,limits,prev){let seed=7,best=null,bc=1e9;
       if(!n)break;s=n;c=nc}
     if(c<bc){bc=c;best=s}}
   return best}
-const RANK={prefer:0,ok:1,avoid:2,last:3};
+const RANK={must:-1,prefer:0,ok:1,avoid:2,last:3};
 function plan(r,src,keep){const slots=solve(r.read,r.limits||{},prevLast);let roni=keep??null;
   if((src.roni||'').trim()){roni=null;let b=9;for(let d=0;d<7;d++){const v=r.read.roni[d*2];if(v!=='no'&&RANK[v]<b){b=RANK[v];roni=d}}}
   const q={...r,src,slots,roni};q.seven=D.map((_,d)=>early(q,d));return q}
@@ -150,13 +154,15 @@ const early=(q,d)=>!!q.early?.[q.roni===d?'roni':q.slots[d*2]]?.includes(d);
 const hrs=i=>i%2?'16–24':sched?.seven?.[i>>1]?'7–15':'8–16';
 
 // Every rule is re-checked on each paint, so hand edits are checked too. Entry: [rule, text, serious, slot].
-const RULES=[['full','כל 14 המשמרות מאוישות'],['no','אף אחד לא משובץ כשהוא לא יכול'],['wish','ההעדפות של כולם נשמרו'],['load','כל אחד במספר המשמרות הרגיל'],['even','בוקר וערב מאוזנים'],['week','לכל היותר משמרת אחת לכל אחד בסוף השבוע'],['rest','אין כפולות ואין בוקר אחרי ערב'],['roni','רני בבוקר אחד, ואחד מהארבעה בעריכה'],['src','כולם כתבו אילוצים'],['read','כל הטקסטים הובנו']];
+const RULES=[['full','כל 14 המשמרות מאוישות'],['no','אף אחד לא משובץ כשהוא לא יכול'],['must','מי שביקש משמרת קיבל אותה'],['wish','ההעדפות של כולם נשמרו'],['load','כל אחד במספר המשמרות הרגיל'],['even','בוקר וערב מאוזנים'],['week','לכל היותר משמרת אחת לכל אחד בסוף השבוע'],['rest','אין כפולות ואין בוקר אחרי ערב'],['roni','רני בבוקר אחד, ואחד מהארבעה בעריכה'],['src','כולם כתבו אילוצים'],['read','כל הטקסטים הובנו']];
 function issues(s){const L=[],r=s.read,say=(...x)=>L.push(x);
   A.forEach(p=>{if(!(s.src?.[p.id]||'').trim())say('src',p===R?'רני עוד לא כתבה':p.n+' עוד לא כתב, ולכן נחשב פנוי כל השבוע',0)});
   (s.unsure||[]).forEach(u=>say('read','לא בטוח שהבנתי, כדאי לבדוק בטבלה. '+u,0));
   if(s.roni==null)say('roni',(s.src?.roni||'').trim()?'רני לא יכולה באף בוקר השבוע':'צריך לשאול את רני באיזה בוקר היא עובדת',1);
   else{const v=r.roni[s.roni*2];if(v==='no')say('no',slot(s.roni*2)+': רני לא יכולה',1,s.roni*2);else if(v==='avoid'||v==='last')say('wish',slot(s.roni*2)+`: רני, "${V[v]}"`,0,s.roni*2);
     if(!s.slots[s.roni*2])say('roni','אין מי שיעשה עריכה כשרני בהומפייג\'',1)}
+  unmet(s.slots,r).forEach(([id,l])=>say('must',`${by(id).n} ביקש ${l.length>1?D[l[0]>>1]:slot(l[0])} ולא קיבל`,1,l[0]));
+  if(s.roni!=null&&r.roni.includes('must')&&r.roni[s.roni*2]!=='must')say('must','רני ביקשה '+slot(r.roni.indexOf('must'))+' ולא קיבלה',1);
   s.slots.forEach((id,i)=>{if(!id)return say('full',slot(i)+': אין מי שיעבוד',1,i);
     const n=by(id).n,v=r[id][i];
     if(v==='no')say('no',`${slot(i)}: ${n} לא יכול`,1,i);
@@ -195,7 +201,7 @@ D.forEach((d,k)=>{const cell=e=>{const i=k*2+e,s=el('select',{id:'c-'+i});s.setA
   [0,1].forEach(e=>$('c-'+(k*2+e)).style.setProperty('--r',[-2,1.5,-1,2.5,1,-2.5,2][(k+e*3)%7]+'deg'));
   const tr=el('tr',{},el('th',{textContent:d,scope:'row'}));
   A.forEach(p=>tr.append(el('td',{},...(p===R?[0]:[0,1]).map(e=>{const i=k*2+e,b=el('button',{id:`r-${p.id}-${i}`,className:e?'pm':'am'});
-    b.onclick=()=>{const read=structuredClone(sched.read);read[p.id][i]=VK[(VK.indexOf(read[p.id][i])+1)%5];sched={...sched,read};save('weeks/'+week,sched);paint()};return b}))));
+    b.onclick=()=>{const read=structuredClone(sched.read);read[p.id][i]=VK[(VK.indexOf(read[p.id][i])+1)%VK.length];sched={...sched,read};save('weeks/'+week,sched);paint()};return b}))));
   $('rb').append(tr)});
 $('rs').append(el('option',{value:'',textContent:'עוד לא נקבע'}),...D.map((d,k)=>el('option',{value:k,textContent:d+' בוקר'})));
 $('rs').onchange=e=>{const old=sched.roni,q={...sched,roni:e.target.value===''?null:+e.target.value,seven:sched.seven.slice()};for(const d of [old,q.roni])if(d!=null)q.seven[d]=early(q,d);put(q)};
@@ -273,7 +279,8 @@ function readText(text,p,week){
     ['AVOID',/^ו?(?:מעדי(?:ף|פה)\s+(?:שלא|לא|בלי)|עדיף\s+(?:שלא|לא|בלי)|אם\s+אפשר\s+(?:שלא|לא|בלי)|פחות)/],
     ['YES',/^ו?(?:אין\s+(?:לי\s+)?בעיה|לא\s+משנה(?:\s+לי)?|בלי\s+אילוצים|אין\s+(?:לי\s+)?אילוצים)/],
     ['EXCEPT',/^(?:חוץ|פרט|למעט)(?=\s|מ|ל)\s*/],
-    ['NO',/^ו?(?:לא\s+(?:יכולה?|זמינה?|פנויה?|אפשרי|עובדת?|מתאים|טוב)|אי\s+אפשר|לא|ב?חופשה?|ב?מילואים|חולה|מחלה|ב?חו"ל|בלי|חסומה?)/],
+    ['NO',/^ו?(?:מבקשת?\s+(?:שלא|לא|בלי)|לא\s+(?:יכולה?|זמינה?|פנויה?|אפשרי|עובדת?|מתאים|טוב)|אי\s+אפשר|לא|ב?חופשה?|ב?מילואים|חולה|מחלה|ב?חו"ל|בלי|חסומה?)/],
+    ['MUST',/^ו?(?:מבקשת?|חייבת?)/],
     ['PREFER',/^ו?(?:מעדי(?:ף|פה)|עדיף|אשמח(?:\s+ל)?|רצוי|הכי\s+טוב)/],
     ['YES',/^ו?(?:יכולה?|פנויה?|זמינה?|אפשר|פתוחה?|כן|הכול|הכל)/],
     ['REST',/^ו?[בכ]?(?:כל\s+)?ה?(?:שאר|יתר)(?:\s+(?:הימים|השבוע|ימי\s+השבוע))?/],
@@ -290,7 +297,7 @@ function readText(text,p,week){
     const d=/^(ו?(?:ב|ל|ה|מ|ש|כש)?)-?(ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת)$/.exec(w)||/^(ו?[בלמ]?-?)([אבגדהו])'$/.exec(w);
     if(d)toks.push({k:'DAY',d:d[2].length===1?'אבגדהו'.indexOf(d[2]):D.indexOf(d[2]),from:/מ/.test(d[1])});
     else if(!STOP.test(w))toks.push({k:'UNK',w})}
-  const MOD=['LAST','AVOID','NO','PREFER','YES'];
+  const MOD=['LAST','AVOID','NO','MUST','PREFER','YES'];
   let c,last=[],prevLead=null,pend=[];
   const fresh=()=>({days:[],sh:new Set(),mod:null,lead:false,seven:false,only:false,all:false,both:false,unk:[],range:false,any:false});
   c=fresh();
@@ -300,15 +307,15 @@ function readText(text,p,week){
     else if(x.days.length&&x.sh.size&&!x.mod&&prevLead==='NO'){x.mod='NO';x.lead=true;unsure.push(x.days.map(d=>D[d]).join(' ')+': הבנתי שלא')}
     let days=x.days.length?[...pend,...x.days]:x.all?[]:pend.length?pend:last;pend=[];
     const whole=!days.length;if(whole)days=[0,1,2,3,4,5,6];
-    const m=x.mod||'YES',sh=x.both?[]:[...x.sh];
+    const m=whole&&x.mod==='MUST'?'PREFER':x.mod||'YES',sh=x.both?[]:[...x.sh];
     if(x.only&&!whole&&x.days.length)def='no';
     for(const d of days){const A=d*2,o=e=>A+1-e;
-      if(!sh.length){const v={NO:'no',AVOID:'avoid',LAST:'last',PREFER:'prefer',YES:'ok'}[m];if(whole&&m==='YES'){if(p!==R)def='ok';continue}if(x.rest){if(s[A]==null)setS(A,v);if(s[A+1]==null)setS(A+1,v);continue}setS(A,v);setS(A+1,v)}
-      else for(const e of sh){const v={NO:'no',AVOID:'avoid',LAST:'last',PREFER:'prefer',YES:'ok'}[m],was=s[A+e];setS(A+e,v);
+      if(!sh.length){const v={NO:'no',AVOID:'avoid',LAST:'last',MUST:'must',PREFER:'prefer',YES:'ok'}[m];if(whole&&m==='YES'){if(p!==R)def='ok';continue}if(x.rest){if(s[A]==null)setS(A,v);if(s[A+1]==null)setS(A+1,v);continue}setS(A,v);setS(A+1,v)}
+      else for(const e of sh){const v={NO:'no',AVOID:'avoid',LAST:'last',MUST:'must',PREFER:'prefer',YES:'ok'}[m],was=s[A+e];setS(A+e,v);
         if(sh.length===1&&m==='LAST'&&s[o(e)]==='avoid'&&s[A+e]==='last'&&was==='avoid')setS(o(e),'no');
-        if(sh.length===1&&s[o(e)]==null){if(m==='PREFER')setS(o(e),'avoid');else if((m==='YES'||m==='LAST')&&!(whole&&!x.only))setS(o(e),'no')}}
+        if(sh.length===1&&s[o(e)]==null){if(m==='PREFER')setS(o(e),'avoid');else if((m==='YES'||m==='MUST'||m==='LAST')&&!(whole&&!x.only))setS(o(e),'no')}}
       if(x.seven&&!early.includes(d))early.push(d)}
-    if(p===R&&!whole&&(m==='YES'||m==='PREFER'))def='no';
+    if(p===R&&!whole&&(m==='YES'||m==='MUST'||m==='PREFER'))def='no';
     last=whole?[]:days;prevLead=x.lead&&x.days.length&&why!=='NL'?m:null;if(why==='NL')last=[];
     if(x.unk.length)unsure.push(x.unk.join(' '))};
   for(let i=0;i<toks.length;i++){const k=toks[i].k,x=toks[i];
@@ -332,7 +339,7 @@ function readText(text,p,week){
       if(c.sh.size&&nx&&(nx.k==='M'||nx.k==='E'||nx.k==='SEVEN'))flush('AND');
       else if(c.mod&&c.sh.size)flush('AND');
       if(!c.days.length&&!c.sh.size)c.lead=true;
-      if(!(c.mod==='NO'&&k==='YES'))c.mod=k;c.any=true}}
+      if(!((c.mod==='NO'||c.mod==='MUST')&&k==='YES'))c.mod=k;c.any=true}}
   flush('NL');
   // Days written alone and never followed by anything mean: available.
   for(const d of pend){setS(d*2,'ok');setS(d*2+1,'ok');if(p===R)def='no'}
@@ -341,7 +348,13 @@ async function interpret(src){const read=blank(),limits={},early={},unsure=[];
   for(const p of A){early[p.id]=[];if(!src[p.id].trim())continue;const x=readText(src[p.id],p,week);read[p.id]=x.read;early[p.id]=x.early;
     if(x.limit!=null)limits[p.id]=x.limit;x.unsure.forEach(u=>unsure.push(p.n+': '+u))}
   await new Promise(r=>setTimeout(r,calm?0:900));return{read,limits,early,unsure}}
-$('build').onclick=async()=>{const w=week,src=texts();A.forEach(p=>flush(p.id));busy=true;say('קורא את האילוצים ומשבץ…');spin();paint();let good=false;$('bt').scrollIntoView({behavior:calm?'auto':'smooth',block:'nearest'});
+// Open pages move to a newer published version by themselves, so nobody builds with an old one.
+const VER='93734679e3';
+async function newer(force){if(!loaded||busy||!force&&(document.hidden||Object.values(dirty).some(Boolean)||document.activeElement?.tagName==='TEXTAREA'))return false;
+  try{const t=await(await fetch(location.pathname+'?c='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(5000)})).text(),v=/const VER='(\w+)'/.exec(t)?.[1];
+    if(!v||v===VER||location.search==='?v='+v)return false;await Promise.all(A.map(p=>flush(p.id)));if(Object.values(dirty).some(Boolean))return false;location.replace(location.pathname+'?v='+v+location.hash);return true}catch{return false}}
+setInterval(()=>newer(),60000);setTimeout(()=>newer(),3000);document.addEventListener('visibilitychange',()=>newer());
+$('build').onclick=async()=>{if(await newer(true))return;const w=week,src=texts();A.forEach(p=>flush(p.id));busy=true;say('קורא את האילוצים ומשבץ…');spin();paint();let good=false;$('bt').scrollIntoView({behavior:calm?'auto':'smooth',block:'nearest'});
   try{const r=await interpret(src);
     if(w===week){put(plan(r,src,sched?.roni));good=true;say(verdict())}}
   catch(e){if(w===week)fail(e)}busy=false;await land(good)};
