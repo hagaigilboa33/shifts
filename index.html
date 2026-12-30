@@ -106,7 +106,7 @@ const $=i=>document.getElementById(i);
 const P=[{id:'hagai',n:'חגי',t:4,m:5},{id:'ofer',n:'עופר',t:4,m:5},{id:'rami',n:'רמי',t:4,m:5},{id:'yuval',n:'יובל',t:2,m:4}];
 const D=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
 const V={ok:'פנוי',must:'מבקש',prefer:'עדיף',avoid:'עדיף שלא',last:'אין ברירה',no:'לא יכול'},VK=Object.keys(V);
-const W={ok:0,must:-6,prefer:-4,avoid:10,last:32};
+const W={ok:0,must:-6,prefer:-4,avoid:24,last:34};
 const R={id:'roni',n:'רני'},A=[...P,R];
 const by=id=>A.find(p=>p.id===id);
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -349,7 +349,7 @@ async function interpret(src){const read=blank(),limits={},early={},unsure=[];
     if(x.limit!=null)limits[p.id]=x.limit;x.unsure.forEach(u=>unsure.push(p.n+': '+u))}
   await new Promise(r=>setTimeout(r,calm?0:900));return{read,limits,early,unsure}}
 // Open pages move to a newer published version by themselves, so nobody builds with an old one.
-const VER='93734679e3';
+const VER='63804b88ac';
 async function newer(force){if(!loaded||busy||!force&&(document.hidden||Object.values(dirty).some(Boolean)||document.activeElement?.tagName==='TEXTAREA'))return false;
   try{const t=await(await fetch(location.pathname+'?c='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(5000)})).text(),v=/const VER='(\w+)'/.exec(t)?.[1];
     if(!v||v===VER||location.search==='?v='+v)return false;await Promise.all(A.map(p=>flush(p.id)));if(Object.values(dirty).some(Boolean))return false;location.replace(location.pathname+'?v='+v+location.hash);return true}catch{return false}}
